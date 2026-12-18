@@ -42,4 +42,4 @@ Tek `index.html`, three.js 0.160 (CDN). Kısa ve hızlı arcade yarış: kay, ç
 - Eşler arası (WebRTC veri kanalı) yalnız girdiler adım numarasıyla gönderilir, iki tarafta aynı yarış oynatılır. Sabit barındırmada sinyal sunucusu gerektiği için ilk sürümde yok.
 
 ## Yedek
-`_yedek\yaris_*_ilk-surum.zip`
+`_yedek\yaris_20261218-225446_direksiyon-duzeltme.zip` (direksiyon yönü düzeltildi: sol tuş artık sola çeviriyor)

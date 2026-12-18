@@ -56,6 +56,7 @@ Gerçek oyuncuyla, oyun koluyla ve telefonda denenmedi.
 ## Sürüm
 
 - `v0.1.0`: ilk sürüm. 3 pist, 3 araç, hayaletli zamana karşı, yapay zekâlı yarış, aynı klavyede iki kişi.
+- `v0.1.1`: direksiyon yönü düzeltildi (sol tuş sağa çeviriyordu; klavye, dokunmatik ve oyun kolu).
 
 ## Lisans
 

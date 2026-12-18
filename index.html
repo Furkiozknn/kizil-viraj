@@ -753,11 +753,12 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => keys.delete(e.code));
 addEventListener('blur', () => { keys.clear(); if (state === 'race') pause(true); });
 const any = list => list.some(k => keys.has(k));
-function readPad(i) { const ps = navigator.getGamepads ? navigator.getGamepads() : []; const p = ps && ps[i]; if (!p || !p.connected) return null; const ax = p.axes[0] || 0; const b = k => p.buttons[k] && (p.buttons[k].value || (p.buttons[k].pressed ? 1 : 0)); return { s: Math.abs(ax) > 0.12 ? -ax : (b(14) ? 1 : 0) - (b(15) ? 1 : 0), t: Math.max(b(7) || 0, b(0) ? 1 : 0), b: Math.max(b(6) || 0, b(1) ? 1 : 0), h: b(2) || b(5) ? 1 : 0 }; }
+function readPad(i) { const ps = navigator.getGamepads ? navigator.getGamepads() : []; const p = ps && ps[i]; if (!p || !p.connected) return null; const ax = p.axes[0] || 0; const b = k => p.buttons[k] && (p.buttons[k].value || (p.buttons[k].pressed ? 1 : 0)); return { s: Math.abs(ax) > 0.12 ? ax : (b(15) ? 1 : 0) - (b(14) ? 1 : 0), t: Math.max(b(7) || 0, b(0) ? 1 : 0), b: Math.max(b(6) || 0, b(1) ? 1 : 0), h: b(2) || b(5) ? 1 : 0 }; }
 function inputFor(p, n) {
   const map = n === 1 ? SOLO : p === 0 ? P1 : P2;
   let left = any(map.sol) || (p === 0 && touch.sol), right = any(map.sag) || (p === 0 && touch.sag);
-  const dir = (left ? 1 : 0) - (right ? 1 : 0);
+  // çekirdekte s > 0 sağa döndürür (yaw artışı ekranda sağa)
+  const dir = (right ? 1 : 0) - (left ? 1 : 0);
   // klavye direksiyonu: yumuşak artış, hızlı dönüş
   steerS[p] = C.keySteer(steerS[p], dir);
   const inp = { t: any(map.gaz) || (p === 0 && touch.gaz) ? 1 : 0, b: any(map.fren) || (p === 0 && touch.fren) ? 1 : 0, s: steerS[p], h: any(map.el) ? 1 : 0 };

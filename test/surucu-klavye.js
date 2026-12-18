@@ -8,6 +8,6 @@
   if (Math.random() < 0.08) return { a: 'hold', down: w.__last || [] };
   const ai = r.aiInput(c), d = [];
   if (ai.t > 0.5) d.push('KeyW'); else if (ai.b > 0.35) d.push('KeyS');
-  if (ai.s > 0.22) d.push('KeyA'); else if (ai.s < -0.22) d.push('KeyD');
+  if (ai.s > 0.22) d.push('KeyD'); else if (ai.s < -0.22) d.push('KeyA');
   if (Math.abs(r.tr.k[(c.li + 12) % r.tr.N]) > 0.03 && c.speed() > 16 && Math.random() < 0.25) d.push('Space');
   w.__last = d; return { a: 'hold', down: d }; })()
