@@ -1,0 +1,62 @@
+# Kızıl Viraj
+
+Gün batımında kısa ve hızlı arcade yarış: el freniyle kay, çizgini bul, kendi hayaletini geç.
+Tek kişi ya da aynı klavyede iki kişi (bölünmüş ekran).
+
+A short low-poly arcade racer at sunset for the browser: drift with the handbrake, chase your own ghost,
+race three AI cars or a friend in split screen. One HTML file, three.js.
+
+**Oyna / Play:** https://furkiozknn.github.io/kizil-viraj/ · [itch.io](https://furkiozknn.itch.io/kizil-viraj)
+
+![Kızıl Viraj](yayin-gorsel/afis.png)
+
+## Kipler
+
+- **Zamana karşı:** kendi en iyi turunun hayaletiyle yarış; altın, gümüş, bronz madalya
+- **Yarış:** üç yapay zekâ rakip, üç tur; Kolay, Orta, Zor
+- **İki kişi:** aynı klavyede, üst ve alt bölünmüş ekran, iki yapay zekâ rakiple
+
+Üç pist (Liman Turu, Bağ Yolu, Kanyon Geçidi) ve üç araç (Serçe, Kartal, Boğa). Pistler bir öncekinde
+bronz alınca, araçlar madalya puanıyla açılır.
+
+## Kontroller
+
+| Eylem | 1. oyuncu | 2. oyuncu |
+|---|---|---|
+| Gaz, fren, direksiyon | W A S D (tek kişide oklar da olur) | Ok tuşları |
+| El freni (kayma) | Boşluk | Sağ Shift |
+| Kamera | C | |
+| Yeniden başla | R | |
+| Müzik | M | |
+| Duraklat | Esc | |
+
+El freniyle kayarken puan birikir; kaymayı çarpmadan bitirirsen kısa bir itiş alırsın. Oyun kolu ve
+dokunmatik düğmeler de var (gerçek cihazla denenmedi).
+
+## Yerelde çalıştırma
+
+```
+python -m http.server 8798 --bind 127.0.0.1
+```
+
+Sonra tarayıcıda `http://127.0.0.1:8798/` adresini aç. three.js CDN'den yüklenir, internet gerekir.
+Testler: `node test/core.test.mjs`
+
+## Yapı
+
+- `index.html`: oyunun tamamı (çekirdek mantık ayrı bir betik bloğunda, görünüm ve ses ayrı)
+- `test/`: çekirdek testleri, oyuncu profili benzetimi, tarayıcıda gerçek girdiyle oynatma araçları
+- `DURUM.md`: durum, `DEGERLENDIRME.md`: oyuncu profilleriyle değerlendirme, `REKABET.md`: rakip incelemesi
+
+## Bilinen eksikler
+
+Prototip. Yapay zekâ çarpışmaktan kaçınmıyor, pistler düz (yükseklik yok), tuş atama yok, çevrimiçi yok.
+Gerçek oyuncuyla, oyun koluyla ve telefonda denenmedi.
+
+## Sürüm
+
+- `v0.1.0`: ilk sürüm. 3 pist, 3 araç, hayaletli zamana karşı, yapay zekâlı yarış, aynı klavyede iki kişi.
+
+## Lisans
+
+MIT. Bkz. [LICENSE](LICENSE).

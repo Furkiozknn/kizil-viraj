@@ -1,0 +1,8 @@
+sıradan  {"dk":10,"yaris":3,"tur":8,"ilkTurSn":63,"madalyaPuani":"3/9","pistAcik":3,"arac":2,"galibiyet":0,"carpma":2,"yolDisiSn":29,"kayma":127,"tursuzYaris":0,"zaman":["3dk liman bronz","6.8dk bag bronz","10.1dk kanyon bronz"]}
+acemi    {"dk":6,"yaris":2,"tur":4,"ilkTurSn":84,"madalyaPuani":"0/9","pistAcik":1,"arac":1,"galibiyet":0,"carpma":7,"yolDisiSn":58,"kayma":83,"tursuzYaris":0,"zaman":[]}
+hırslı   {"dk":15,"yaris":5,"tur":12,"ilkTurSn":59,"madalyaPuani":"5/9","pistAcik":3,"arac":3,"galibiyet":0,"carpma":6,"yolDisiSn":54,"kayma":97,"tursuzYaris":1,"zaman":["2.9dk liman bronz","6.3dk bag gümüş","10.5dk kanyon gümüş"]}
+hikâye   {"dk":12,"yaris":4,"tur":11,"ilkTurSn":66,"madalyaPuani":"0/9","pistAcik":1,"arac":1,"galibiyet":0,"carpma":90,"yolDisiSn":49,"kayma":210,"tursuzYaris":0,"zaman":[]}
+keşifçi  {"dk":12,"yaris":4,"tur":9,"ilkTurSn":71,"madalyaPuani":"2/9","pistAcik":3,"arac":2,"galibiyet":2,"carpma":44,"yolDisiSn":56,"kayma":147,"tursuzYaris":1,"zaman":["3.2dk liman bronz","7dk bag bronz"]}
+yoğun    {"dk":10,"yaris":3,"tur":8,"ilkTurSn":58,"madalyaPuani":"2/9","pistAcik":3,"arac":2,"galibiyet":2,"carpma":23,"yolDisiSn":35,"kayma":95,"tursuzYaris":0,"zaman":["2.9dk liman bronz","6.5dk bag bronz"]}
+telefon  {"dk":4,"yaris":2,"tur":3,"ilkTurSn":72,"madalyaPuani":"0/9","pistAcik":1,"arac":1,"galibiyet":0,"carpma":1,"yolDisiSn":17,"kayma":69,"tursuzYaris":1,"zaman":[]}
+yayıncı  {"dk":10,"yaris":3,"tur":8,"ilkTurSn":60,"madalyaPuani":"2/9","pistAcik":3,"arac":2,"galibiyet":2,"carpma":29,"yolDisiSn":23,"kayma":122,"tursuzYaris":0,"zaman":["3dk liman bronz","6.8dk bag bronz"]}

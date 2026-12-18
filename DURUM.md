@@ -1,0 +1,45 @@
+# Kızıl Viraj (15. Yarış) — durum (18 Ara 2026)
+
+Tek `index.html`, three.js 0.160 (CDN). Kısa ve hızlı arcade yarış: kay, çizgini bul, kendi hayaletini geç.
+
+## Özellikler
+- **Kipler:**
+  - zamana karşı (hayaletle, madalya);
+  - yarış (3 yapay zekâ rakip, 3 tur, Kolay/Orta/Zor);
+  - iki kişi aynı klavyede, üst/alt bölünmüş ekran, 2 yapay zekâ rakiple.
+- **İçerik:** 3 pist (Liman Turu, Bağ Yolu, Kanyon Geçidi), 3 araç (Serçe, Kartal, Boğa).
+  - Pist bir öncekinde bronzla açılır.
+  - Araç madalya puanıyla açılır: Kartal 2, Boğa 5.
+- **Sürüş:**
+  - Bisiklet modeli fizik, arcade denge yardımı.
+  - El freniyle kayma: puan, temiz bitince itiş.
+  - Çarpma, yol dışı tozu, lastik izi.
+  - 3 sn saplanınca otomatik piste dönüş.
+- **Ses:** kodla motor, lastik, rüzgâr, çarpma, gün batımı synth müziği (M).
+- **Kontroller:**
+  - WASD ya da oklar; Boşluk el freni; C kamera; R yeniden; Esc duraklat.
+  - İkinci oyuncu oklar ve Sağ Shift.
+  - Oyun kolu ve dokunmatik düğmeler var.
+- **Görünüş:** "Akşam kıyı yolu". Low-poly toon, gün batımı gradyanı ve gren. Palet görünüm kodunda tek yerde (`PAL`).
+
+## Testler
+- `node test/core.test.mjs`: pistler, araç değerleri, viraj kararlılığı, yapay zekâ turları, belirlenimcilik, tur hilesi, hayalet, kayma, madalyalar.
+- `node test/profil-sim.mjs [profil dakika]`: 8 klavye oyuncusu profili; sonuç `test/sonuc/profil8.txt`.
+- **Tarayıcı:** `test/tarayici.mjs` (adım dosyaları `test/adim-*.json`) ve `test/gercek-girdi.mjs --driver test/surucu-klavye.js` (CDP tuş basılı tutma).
+  - Ağır işler `sh test/kilitli.sh "<komut>"` ile ortak kilit altında.
+
+## Sürüm önerisi
+**v0.1.0**. README satırı: "v0.1.0: ilk sürüm — 3 pist, 3 araç, hayaletli zamana karşı, yapay zekâlı yarış, aynı klavyede iki kişi."
+
+## Bilinen eksikler
+- Yapay zekâ çarpışmaktan kaçınmıyor.
+- Pistler düz.
+- Tuş atama yok.
+- Ses başsız tarayıcıda denenemedi.
+
+## Çevrimiçi (sonra)
+- Durum `Race` içinde, girdiler `step(inputs)` ile ayrı; adım belirlenimci.
+- Eşler arası (WebRTC veri kanalı) yalnız girdiler adım numarasıyla gönderilir, iki tarafta aynı yarış oynatılır. Sabit barındırmada sinyal sunucusu gerektiği için ilk sürümde yok.
+
+## Yedek
+`_yedek\yaris_*_ilk-surum.zip`
