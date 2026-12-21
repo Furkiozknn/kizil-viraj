@@ -46,7 +46,7 @@ Testler: `node test/core.test.mjs`
 
 - `index.html`: oyunun tamamı (çekirdek mantık ayrı bir betik bloğunda, görünüm ve ses ayrı)
 - `test/`: çekirdek testleri, oyuncu profili benzetimi, tarayıcıda gerçek girdiyle oynatma araçları
-- `DURUM.md`: durum, `DEGERLENDIRME.md`: oyuncu profilleriyle değerlendirme, `REKABET.md`: rakip incelemesi
+- `DURUM.md`: durum
 
 ## Bilinen eksikler
 
