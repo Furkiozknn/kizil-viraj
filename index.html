@@ -67,7 +67,10 @@
   table.sonuc td { padding:6px 8px; border-bottom:1px solid rgba(255,244,230,.08); }
   table.sonuc tr.ben td { color:var(--vurgu); font-weight:700; }
   #dokun { position:fixed; inset:auto 0 0 0; height:42%; display:none; pointer-events:none; }
-  #dokun.on { display:block; }
+  .dok #dokun.on { display:block; }
+  @media (orientation:portrait) { #menu { padding-top:46px; align-items:flex-start; } #menu .kutu { max-height:100%; overflow:auto; } }   /* üst köşe dil ve ses düğmelerinin */
+  .dok .hud .hiz { right:auto; left:50%; bottom:10px; transform:translateX(-50%); text-align:center; }   /* sağ alt GAZ tuşunun */
+  .dok .hud .itis { margin:4px auto 0; }
   #dokun div { position:absolute; bottom:18px; width:86px; height:86px; border-radius:50%; background:rgba(255,244,230,.12); border:2px solid rgba(255,244,230,.25); display:flex; align-items:center; justify-content:center; font-size:26px; font-weight:800; pointer-events:auto; }
   @media (max-height:600px) { .kutu { padding:14px 18px; } h1 { font-size:34px; } .alt { margin:4px 0 8px; } h3 { margin:8px 0 6px; } .sec { padding:7px 10px; } .sec b { font-size:15px; } .btn { padding:10px 18px; font-size:16px; } .altsira { margin-top:10px; } .hud .hiz b { font-size:34px; } .hud .sira-no { font-size:28px; } #sayac { font-size:72px; } #harita { width:118px; height:118px; } }
   @media (max-height:600px) { .ekran { padding:8px 16px; } .kutu { max-height:100%; overflow:auto; padding:8px 18px; } h3 { margin:6px 0 4px; } .altsira { margin-top:8px; } #ipucu { margin-top:8px !important; } #araclar small { margin-top:2px !important; } }
@@ -92,7 +95,7 @@
   <div class="sira" id="kipler">
     <button class="sec on" data-kip="sure"><b>Zamana karşı</b><small>Hayaletinle yarış, madalya kazan</small></button>
     <button class="sec" data-kip="yaris"><b>Yarış</b><small>3 rakiple 3 tur</small></button>
-    <button class="sec" data-kip="iki"><b>İki kişi</b><small>Aynı klavyede, bölünmüş ekran</small></button>
+    <button class="sec" data-kip="iki"><b>İki kişi</b><small><span class="kl">Aynı klavyede, bölünmüş ekran</span><span class="dk">Klavye ister</span></small></button>
     <button class="sec" data-kip="gunes"><b>Güneşi Kovala</b><small>Güneş batmadan kaç km?</small></button>
   </div>
   <h3>Pist</h3><div class="sira" id="pistler"></div>
@@ -118,8 +121,8 @@
   <div class="altsira"><button class="btn" id="bTekrar">TEKRAR</button><button class="btn ikincil" id="bSonraki">Sonraki pist</button><button class="btn ikincil" id="bMenu2">Menü</button></div>
   <div class="ipucu" style="margin-top:10px"><kbd>R</kbd> tekrar · <kbd>Esc</kbd> menü</div>
 </div></div>
-<script src="ceviri.js?v=0.3.1"></script>
-<script src="ortak.js?v=0.3.1"></script>
+<script src="ceviri.js?v=0.3.2"></script>
+<script src="ortak.js?v=0.3.2"></script>
 <script id="core">
 // ÇEKİRDEK: DOM yok. Pist, araç fiziği, tur sayımı, yapay zekâ, hayalet. Sabit adım (1/60 sn), belirlenimci.
 (function () {
@@ -1139,7 +1142,7 @@ function refreshMenu() {
   $('bZor').textContent = 'Rakipler: ' + ['Kolay', 'Orta', 'Zor'][save.zor]; $('bZor').style.display = save.kip === 'sure' || save.kip === 'gunes' ? 'none' : '';
   $('bKisi').textContent = save.gunesKisi === 2 ? 'İki kişi, ortak güneş' : 'Tek kişi'; $('bKisi').style.display = save.kip === 'gunes' ? '' : 'none';
   $('bSes').textContent = 'Ses: ' + (save.ses ? 'Açık' : 'Kapalı'); $('bMuz').textContent = 'Müzik: ' + (save.muzik ? 'Açık' : 'Kapalı');
-  $('ipucu').innerHTML = save.kip === 'gunes' && save.gunesKisi === 1 ? 'Işıklı kapılar, güneş taşları ve temiz kaymalar güneşi yükseltir; duvara çarpmak alçaltır. <kbd>W A S D</kbd> ya da <kbd>Oklar</kbd> sür · <kbd>Boşluk</kbd> kay' : save.kip === 'iki' || save.kip === 'gunes' ? 'Oyuncu 1: <kbd>W A S D</kbd> + <kbd>Boşluk</kbd> el freni · Oyuncu 2: <kbd>Oklar</kbd> + <kbd>Sağ Shift</kbd> el freni · Oyun kolu da olur'
+  $('ipucu').innerHTML = Ortak.dok ? (save.kip === 'gunes' ? 'Işıklı kapılar, güneş taşları ve temiz kaymalar güneşi yükseltir; duvara çarpmak alçaltır.' : save.kip === 'iki' ? 'İki kişilik yarış klavye ister.' : 'Ekrandaki oklarla dön, GAZ ile hızlan, FREN ile yavaşla.') : save.kip === 'gunes' && save.gunesKisi === 1 ? 'Işıklı kapılar, güneş taşları ve temiz kaymalar güneşi yükseltir; duvara çarpmak alçaltır. <kbd>W A S D</kbd> ya da <kbd>Oklar</kbd> sür · <kbd>Boşluk</kbd> kay' : save.kip === 'iki' || save.kip === 'gunes' ? 'Oyuncu 1: <kbd>W A S D</kbd> + <kbd>Boşluk</kbd> el freni · Oyuncu 2: <kbd>Oklar</kbd> + <kbd>Sağ Shift</kbd> el freni · Oyun kolu da olur'
     : '<kbd>W A S D</kbd> ya da <kbd>Oklar</kbd> sür · <kbd>Boşluk</kbd> el freni (kay, bırakınca itiş kazan) · <kbd>C</kbd> kamera · <kbd>R</kbd> yeniden · <kbd>Esc</kbd> duraklat · <kbd>M</kbd> müzik';
   document.querySelectorAll('#pistler .sec').forEach(b => b.onclick = () => { const i = +b.dataset.i; if (!trackOpen(i)) return; save.pist = i; persist(); buildWorld(i); refreshMenu(); });
   document.querySelectorAll('#araclar .sec').forEach(b => b.onclick = () => { const i = +b.dataset.i; if (!carOpen(i)) return; save.arac = i; persist(); refreshMenu(); });

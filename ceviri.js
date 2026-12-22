@@ -189,4 +189,11 @@ window.CEVIRI = [
   ["kayma #", "drift #"],
   ["BAŞLA · # tur", "START · # laps"],
   ["GÜNEŞ # sn", "SUN # s"],
+  ["EN İYİ {}", "BEST {}"],
+  ["İki kişilik yarış klavye ister.", "Two-player races need a keyboard."],
+  ["Ekrandaki oklarla dön, GAZ ile hızlan, FREN ile yavaşla.", "Steer with the on-screen arrows, GAS to go, BRAKE to slow down."],
+  ["Klavye ister", "Needs a keyboard"],
+];
+// Parmakla oynanırken: [Türkçe metin, dokunmatikte Türkçesi, dokunmatikte İngilizcesi].
+window.DOKUNMA = [
 ];
