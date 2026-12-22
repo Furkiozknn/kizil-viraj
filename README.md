@@ -65,6 +65,7 @@ Gerçek oyuncuyla, oyun koluyla ve telefonda denenmedi.
   geçiyor; menü küçük pencereye sığıyor.
 - `v0.2.1`: yeni araba modelleri ve müzik.
 - `v0.3.0`: İngilizce arayüz (menüdeki düğme), genel ses seviyesi ve oyun sonunda skor paylaşma.
+- `v0.3.1`: itch.io tam ekran düğmesi sağ alttaki ses ve paylaş düğmelerini örtmüyor.
 
 ## Lisans
 
