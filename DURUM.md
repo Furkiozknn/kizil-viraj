@@ -1,4 +1,6 @@
-# Kızıl Viraj (15. Yarış) — durum (22 Ara 2026, v0.2.0)
+# Kızıl Viraj (15. Yarış) — durum (22 Ara 2026, v0.2.1)
+
+v0.2.1: araba modelleri `model/` (Kenney CC0; `modelCar`, `boyaliDoku`; yüklenmezse kutu arabalar) ve müzik `muzik/ufuk.ogg` (CC0; açılamazsa eski üretilen döngü).
 
 Tek `index.html`, three.js 0.160 (CDN). Kısa ve hızlı arcade yarış: kay, çizgini bul, kendi hayaletini geç.
 

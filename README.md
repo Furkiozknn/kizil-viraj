@@ -61,7 +61,12 @@ Gerçek oyuncuyla, oyun koluyla ve telefonda denenmedi.
 - `v0.1.1`: direksiyon yönü düzeltildi (sol tuş sağa çeviriyordu; klavye, dokunmatik ve oyun kolu).
 - `v0.2.0`: yeni kip "Güneşi Kovala" (tek kişi ve ortak güneşli iki kişi); rakipler öndeki araca çarpmak yerine
   geçiyor; menü küçük pencereye sığıyor.
+- `v0.2.1`: yeni araba modelleri ve müzik.
 
 ## Lisans
 
-MIT. Bkz. [LICENSE](LICENSE).
+Kod MIT. Bkz. [LICENSE](LICENSE).
+
+Müzik: "Sketchbook 2024-09-22", Abstraction (Tallbeard Studios), [FREE Music Loop Bundle](https://tallbeard.itch.io/music-loop-bundle), CC0. Ayrıntı: `muzik/KAYNAK.txt`.
+
+Araba modelleri: Kenney, [Car Kit](https://kenney-assets.itch.io/car-kit), CC0. Ayrıntı: `model/KAYNAK.txt`.

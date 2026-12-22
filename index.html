@@ -74,7 +74,7 @@
   @media (max-height:430px) { .alt { display:none; } h1 { font-size:24px !important; } h3 { margin:5px 0 3px; font-size:10px; } .sec { padding:4px 8px; } .sec b { font-size:13px; } .sec small { font-size:10px; } #araclar .sec small:nth-of-type(n+2), #araclar .bar { display:none; } .btn { padding:7px 12px; font-size:13px; } .altsira { margin-top:6px; gap:6px; } #ipucu { margin-top:6px !important; font-size:11px; } #gunes { width:200px; top:10px; } #gunes b { font-size:15px; margin-top:6px; } }
   @media (max-width:700px) { .sec { min-width:96px; } h1 { font-size:32px; } }
 </style>
-<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }</script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -691,9 +691,45 @@ function buildWorld(ti) {
 
 // ---------- araç modeli ----------
 const outlineMat = new THREE.MeshBasicMaterial({ color: PAL.gece, side: THREE.BackSide });
+// araba modelleri: Kenney Car Kit (CC0, model/KAYNAK.txt); yüklenmezse aşağıdaki kutu arabalar kullanılır
+const MODEL = [null, null, null]; let mapImg = null; const boyali = {};
+import('three/addons/loaders/GLTFLoader.js').then(async ({ GLTFLoader }) => {
+  const L = new GLTFLoader(), ad = ['hatchback-sports', 'sedan-sports', 'race'];
+  for (let i = 0; i < 3; i++) {
+    const s = (await L.loadAsync('model/' + ad[i] + '.glb')).scene; s.updateMatrixWorld(true); const P = { body: [], wheels: [] };
+    s.traverse(o => { if (!o.isMesh) return; mapImg = o.material.map.image; const g = o.geometry.clone();
+      if (/^wheel/.test(o.name)) { const p = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld); g.rotateY(Math.PI / 2); P.wheels.push({ g, on: /front/.test(o.name), x: p.z, y: p.y, z: -p.x }); }
+      else { g.applyMatrix4(o.matrixWorld); g.rotateY(Math.PI / 2); P.body.push(g); } });
+    const b = new THREE.Box3(); for (const g of P.body) { g.computeBoundingBox(); b.union(g.boundingBox); } P.box = b;
+    P.wheels.sort((a, b) => (b.on - a.on) || (b.z - a.z)); MODEL[i] = P;
+  }
+}).catch(e => console.log('araba modeli yok: ' + e));
+// gövdede en çok yer tutan boya rengini oyuncunun rengine çevirir
+function boyaliDoku(type, color) {
+  const key = type + '_' + color; if (boyali[key]) return boyali[key];
+  const cv = document.createElement('canvas'), W = cv.width = mapImg.width, H = cv.height = mapImg.height, x = cv.getContext('2d', { willReadFrequently: true }); x.drawImage(mapImg, 0, 0);
+  const im = x.getImageData(0, 0, W, H), D = im.data, say = {}, hsl = {}, C1 = new THREE.Color();
+  for (const g of MODEL[type].body) { const p = g.attributes.position, u = g.attributes.uv, ix = g.index, n = ix ? ix.count : p.count, V = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+    for (let i = 0; i < n; i += 3) { const k = [0, 1, 2].map(j => ix ? ix.getX(i + j) : i + j); k.forEach((q, j) => V[j].fromBufferAttribute(p, q)); const a = V[1].sub(V[0]).cross(V[2].sub(V[0])).length();
+      const px = Math.min(W - 1, (u.getX(k[0]) * W) | 0), py = Math.min(H - 1, (u.getY(k[0]) * H) | 0), o = (py * W + px) * 4; C1.setRGB(D[o] / 255, D[o + 1] / 255, D[o + 2] / 255).getHSL(hsl, THREE.LinearSRGBColorSpace); if (hsl.s < 0.25) continue; const h = Math.round(hsl.h * 18) % 18; say[h] = (say[h] || 0) + a; } }
+  const bas = Object.keys(say).sort((a, b) => say[b] - say[a])[0]; const hedef = new THREE.Color(color).getHSL({}, THREE.SRGBColorSpace), T = new THREE.Color();
+  if (bas !== undefined) for (let o = 0; o < D.length; o += 4) { C1.setRGB(D[o] / 255, D[o + 1] / 255, D[o + 2] / 255).getHSL(hsl, THREE.LinearSRGBColorSpace); const h = Math.round(hsl.h * 18) % 18, f = Math.abs(h - bas); if (hsl.s < 0.25 || Math.min(f, 18 - f) > 1) continue;
+      T.setHSL(hedef.h, hedef.s, Math.max(0.08, Math.min(0.9, hedef.l + (hsl.l - 0.55) * 0.7)), THREE.LinearSRGBColorSpace); D[o] = T.r * 255; D[o + 1] = T.g * 255; D[o + 2] = T.b * 255; }
+  x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(cv); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter; return boyali[key] = new THREE.MeshLambertMaterial({ map: t });
+}
+function modelCar(type, color, ghost, dims) {
+  const M = MODEL[type], g = new THREE.Group(), body = new THREE.Group(); g.add(body); const b = M.box, sx = dims.L / (b.max.x - b.min.x), sz = dims.W * 1.02 / (b.max.z - b.min.z), sy = (sx + sz) / 2 * 0.92, ox = -(b.max.x + b.min.x) / 2 * sx;
+  const mat = ghost ? new THREE.MeshBasicMaterial({ color: PAL.hayalet, transparent: true, opacity: 0.32, depthWrite: false }) : boyaliDoku(type, color);
+  for (const q of M.body) { const me = new THREE.Mesh(q, mat); me.scale.set(sx, sy, sz); me.position.x = ox; body.add(me);
+    if (!ghost) { const o = new THREE.Mesh(q, outlineMat), k = 1.045; o.scale.set(sx * k, sy * k, sz * k); o.position.set(ox - (b.max.x + b.min.x) / 2 * sx * (k - 1), -(b.max.y + b.min.y) / 2 * sy * (k - 1), -(b.max.z + b.min.z) / 2 * sz * (k - 1)); body.add(o); } }
+  const wheels = []; for (const q of M.wheels) { const piv = new THREE.Group(); piv.position.set(q.x * sx + ox, q.y * sy, q.z * sz); const w = new THREE.Mesh(q.g, mat); w.scale.set(sy, sy, sz); piv.add(w); g.add(piv); wheels.push({ piv, w }); }
+  if (!ghost) { const sh = new THREE.Mesh(new THREE.PlaneGeometry(dims.L * 1.25, dims.W * 1.5), shadowMat); sh.rotation.x = -Math.PI / 2; sh.position.y = 0.08; g.add(sh); }
+  return { g, body, wheels, dims, spin: 0 };
+}
 function makeCar(type, color, ghost) {
   const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
   const dims = [{ L: 3.7, W: 1.75, H: 0.62, cab: [1.9, 0.55, -0.15], cw: 0.9 }, { L: 4.3, W: 1.85, H: 0.55, cab: [1.8, 0.5, -0.35], cw: 0.82 }, { L: 4.7, W: 1.95, H: 0.66, cab: [1.9, 0.52, -0.55], cw: 0.8 }][type];
+  if (MODEL[type] && MODEL[type].wheels.length === 4) return modelCar(type, color, ghost, dims);
   const mat = ghost ? new THREE.MeshBasicMaterial({ color: PAL.hayalet, transparent: true, opacity: 0.32, depthWrite: false }) : toon(color);
   const dark = ghost ? mat : toon(0x2a2438), glass = ghost ? mat : toon(0x9fb4e8);
   const add = (geo, m, x, y, z, outline) => { const me = new THREE.Mesh(geo, m); me.position.set(x, y, z); body.add(me); if (outline && !ghost) { const o = new THREE.Mesh(geo, outlineMat); o.position.copy(me.position); o.scale.setScalar(1.06); body.add(o); } return me; };
@@ -794,6 +830,8 @@ function audioInit() {
   AC = new K(); master = AC.createGain(); master.gain.value = save.ses ? 0.8 : 0; master.connect(AC.destination);
   sfxG = AC.createGain(); sfxG.gain.value = 0.9; sfxG.connect(master); musG = AC.createGain(); musG.gain.value = save.muzik ? 0.22 : 0; musG.connect(master);
   noiseBuf = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  // müzik: Abstraction (CC0), bkz. muzik/KAYNAK.txt; dosya açılamazsa eski üretilen döngü çalar
+  fetch('muzik/ufuk.ogg').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => AC.decodeAudioData(b)).then(b => { const s = AC.createBufferSource(), k = AC.createGain(); k.gain.value = 1.7; s.buffer = b; s.loop = true; s.connect(k); k.connect(musG); s.start(); window.__muzik = b.duration; }).catch(() => { });
   for (let p = 0; p < 2; p++) {
     const o1 = AC.createOscillator(), o2 = AC.createOscillator(), f = AC.createBiquadFilter(), g = AC.createGain(); o1.type = 'sawtooth'; o2.type = 'square'; f.type = 'lowpass'; f.Q.value = 3; g.gain.value = 0;
     o1.connect(f); o2.connect(f); f.connect(g); g.connect(sfxG); o1.start(); o2.start();
@@ -820,7 +858,7 @@ function setEngine(p, car, on) {
 let musT = 0, musStep = 0;
 function startMusic() { musT = AC.currentTime + 0.1; musStep = 0; }
 function musicTick() {
-  if (!AC || !save.muzik) return;
+  if (!AC || !save.muzik || window.__muzik) return;
   const spb = 60 / 96 / 2, chords = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]], mf = n => 440 * Math.pow(2, (n - 69) / 12);
   while (musT < AC.currentTime + 0.25) {
     const bar = Math.floor(musStep / 16) % 4, st = musStep % 16, ch = chords[bar], t = musT - AC.currentTime;
