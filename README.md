@@ -1,5 +1,7 @@
 # Kızıl Viraj
 
+*English:* free browser game, [play it here](https://furkiozknn.github.io/kizil-viraj/). The menu has a Türkçe/English button.
+
 Gün batımında kısa ve hızlı arcade yarış: el freniyle kay, çizgini bul, kendi hayaletini geç.
 Tek kişi ya da aynı klavyede iki kişi (bölünmüş ekran).
 
@@ -62,6 +64,7 @@ Gerçek oyuncuyla, oyun koluyla ve telefonda denenmedi.
 - `v0.2.0`: yeni kip "Güneşi Kovala" (tek kişi ve ortak güneşli iki kişi); rakipler öndeki araca çarpmak yerine
   geçiyor; menü küçük pencereye sığıyor.
 - `v0.2.1`: yeni araba modelleri ve müzik.
+- `v0.3.0`: İngilizce arayüz (menüdeki düğme), genel ses seviyesi ve oyun sonunda skor paylaşma.
 
 ## Lisans
 

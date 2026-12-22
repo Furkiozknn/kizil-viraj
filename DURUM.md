@@ -1,4 +1,4 @@
-# Kızıl Viraj (15. Yarış) — durum (22 Ara 2026, v0.2.1)
+# Kızıl Viraj (15. Yarış) — durum (22 Ara 2026, v0.3.0)
 
 v0.2.1: araba modelleri `model/` (Kenney CC0; `modelCar`, `boyaliDoku`; yüklenmezse kutu arabalar) ve müzik `muzik/ufuk.ogg` (CC0; açılamazsa eski üretilen döngü).
 
@@ -45,3 +45,7 @@ Tek `index.html`, three.js 0.160 (CDN). Kısa ve hızlı arcade yarış: kay, ç
 
 ## Yedek
 `_yedek\yaris_20261218-225446_direksiyon-duzeltme.zip` (direksiyon yönü düzeltildi: sol tuş artık sola çeviriyor)
+
+## Dil, ses, paylaşma (v0.3.0, 22.12.2026)
+- `ortak.js` + `ceviri.js`. Kodda Türkçe metin anahtardır; yeni metin ekleyince `ceviri` tablosuna İngilizcesi de eklenir (`#` sayı, `{}` herhangi metin, sıra aynı kalmalı).
+- Çevrilmemiş metinler: konsolda `Ortak.eksik`.
