@@ -71,6 +71,7 @@
   @media (orientation:portrait) { #menu { padding-top:46px; align-items:flex-start; } #menu .kutu { max-height:100%; overflow:auto; } }   /* üst köşe dil ve ses düğmelerinin */
   .dok .hud .hiz { right:auto; left:50%; bottom:10px; transform:translateX(-50%); text-align:center; }   /* sağ alt GAZ tuşunun */
   .dok .hud .itis { margin:4px auto 0; }
+  .dok #dokun.on ~ #tDur { display:flex; } #tDur { position:fixed; left:14px; top:84px; width:46px; height:46px; border-radius:50%; background:rgba(20,10,24,.45); border:2px solid rgba(255,244,230,.35); display:none; align-items:center; justify-content:center; gap:5px; z-index:4; touch-action:none; } #tDur i { width:5px; height:17px; border-radius:2px; background:rgba(255,244,230,.9); }
   #dokun div { position:absolute; bottom:18px; width:86px; height:86px; border-radius:50%; background:rgba(255,244,230,.12); border:2px solid rgba(255,244,230,.25); display:flex; align-items:center; justify-content:center; font-size:26px; font-weight:800; pointer-events:auto; }
   @media (max-height:600px) { .kutu { padding:14px 18px; } h1 { font-size:34px; } .alt { margin:4px 0 8px; } h3 { margin:8px 0 6px; } .sec { padding:7px 10px; } .sec b { font-size:15px; } .btn { padding:10px 18px; font-size:16px; } .altsira { margin-top:10px; } .hud .hiz b { font-size:34px; } .hud .sira-no { font-size:28px; } #sayac { font-size:72px; } #harita { width:118px; height:118px; } }
   @media (max-height:600px) { .ekran { padding:8px 16px; } .kutu { max-height:100%; overflow:auto; padding:8px 18px; } h3 { margin:6px 0 4px; } .altsira { margin-top:8px; } #ipucu { margin-top:8px !important; } #araclar small { margin-top:2px !important; } }
@@ -88,6 +89,7 @@
 <div id="gunes"><div class="yol"><i id="gBar"></i><u id="gTop"></u></div><b id="gYazi"></b></div>
 <div id="sayac"></div>
 <div id="dokun"><div id="tSol" style="left:18px">&lt;</div><div id="tSag" style="left:118px">&gt;</div><div id="tFren" style="right:118px;font-size:15px">FREN</div><div id="tGaz" style="right:18px;font-size:15px">GAZ</div></div>
+<div id="tDur" title="Duraklat"><i></i><i></i></div>
 <div id="menu" class="ekran on"><div class="kutu">
   <h1>KIZIL VİRAJ</h1>
   <div class="alt">Gün batımında kısa ve hızlı turlar. Kay, çizgini bul, kendi hayaletini geç.</div>
@@ -112,7 +114,7 @@
 <div id="durak" class="ekran"><div class="kutu" style="max-width:420px;text-align:center">
   <h1 style="font-size:34px">DURAKLADI</h1>
   <div class="altsira" style="justify-content:center"><button class="btn" id="bDevam">DEVAM</button><button class="btn ikincil" id="bYeniden">Yeniden başla</button><button class="btn ikincil" id="bMenu1">Menü</button></div>
-  <div class="ipucu" style="margin-top:10px"><kbd>Esc</kbd> devam · <kbd>R</kbd> yeniden başla · <kbd>C</kbd> kamera</div>
+  <div class="ipucu kl" style="margin-top:10px"><kbd>Esc</kbd> devam · <kbd>R</kbd> yeniden başla · <kbd>C</kbd> kamera</div>
 </div></div>
 <div id="sonuc" class="ekran"><div class="kutu" style="max-width:560px">
   <h1 id="sBas" style="font-size:36px">BİTTİ</h1>
@@ -121,8 +123,8 @@
   <div class="altsira"><button class="btn" id="bTekrar">TEKRAR</button><button class="btn ikincil" id="bSonraki">Sonraki pist</button><button class="btn ikincil" id="bMenu2">Menü</button></div>
   <div class="ipucu" style="margin-top:10px"><kbd>R</kbd> tekrar · <kbd>Esc</kbd> menü</div>
 </div></div>
-<script src="ceviri.js?v=0.3.2"></script>
-<script src="ortak.js?v=0.3.2"></script>
+<script src="ceviri.js?v=0.3.3"></script>
+<script src="ortak.js?v=0.3.3"></script>
 <script id="core">
 // ÇEKİRDEK: DOM yok. Pist, araç fiziği, tur sayımı, yapay zekâ, hayalet. Sabit adım (1/60 sn), belirlenimci.
 (function () {
@@ -913,6 +915,7 @@ if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
   bind('tSol', 'sol'); bind('tSag', 'sag'); bind('tGaz', 'gaz'); bind('tFren', 'fren'); window.__touch = true;
 }
 
+$('tDur').addEventListener('pointerdown', e => { e.preventDefault(); pause(true); });
 // ---------- oyun durumu ----------
 let state = 'menu', race = null, cars3 = [], ghost = null, ghostMesh = null, players = 1, camS = [], shake = [0, 0], mode = 'sure', lastTick = 0, acc = 0;
 const hudEls = [0, 1].map(p => ({ root: $('hud' + p), tur: $('h' + p + 'tur'), sure: $('h' + p + 'sure'), en: $('h' + p + 'en'), sira: $('h' + p + 'sira'), fark: $('h' + p + 'fark'), kay: $('h' + p + 'kay'), not: $('h' + p + 'not'), hiz: $('h' + p + 'hiz'), itis: $('h' + p + 'itis'), et: $('h' + p + 'et'), notT: 0 }));
@@ -1162,7 +1165,7 @@ window.__start = (o) => { Object.assign(save, o || {}); startRace(); };
 window.__save = save;
 requestAnimationFrame(frame);
 // dil, ses seviyesi, paylaşma
-Ortak.kur({ kose: { right: '28px', top: '8px' }, adres: 'https://furkiozknn.github.io/kizil-viraj/', menude: () => state === 'menu' || state === 'pause',
+Ortak.kur({ kose: { right: '28px', top: '8px' }, adres: 'https://furkiozknn.github.io/kizil-viraj/', menude: () => state === 'menu' || state === 'pause', ust: () => state === 'pause' ? $('harita').getBoundingClientRect().bottom : 0,
   paylas: () => state !== 'result' || !race ? '' : mode === 'gunes' ? `Kızıl Viraj'da güneşin arkasından ${(race.gunes.mesafe / 1000).toFixed(2)} km gittim. Sen ne kadar gidersin?` : race.cars[0].laps.length ? `Kızıl Viraj'da ${race.tr.def.ad} pistini ${C.fmtTime(Math.min(...race.cars[0].laps))} sürede döndüm. Geçebilir misin?` : '' });
 </script>
 </body>
