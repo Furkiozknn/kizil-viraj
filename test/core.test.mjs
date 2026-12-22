@@ -88,5 +88,26 @@ console.log('yapay zekâ turları:\n  ' + lapTab.join('\n  '));
 }
 // 9) Madalyalar
 for (let ti = 0; ti < 3; ti++) { const m = C.medals(ti, 1); ok(m.altin < m.gumus && m.gumus < m.bronz, 'madalya sırası'); console.log(`madalya ${C.TRACKS[ti].id}/kartal: altın ${C.fmtTime(m.altin)} gümüş ${C.fmtTime(m.gumus)} bronz ${C.fmtTime(m.bronz)}`); }
+// 10) Güneşi Kovala: durana güneş batar, süren uzar; kapı ödülü azalır; iki kişide güneş ortak; belirlenimci
+{
+  const kos = (n, sur) => { const r = new C.Race({ track: 0, cars: Array.from({ length: n }, () => ({ car: 0, ctl: 'human' })), seed: 4, gunes: true }); const say = {}; let k = 0; while (!r.over && k++ < 60 * 900) { r.step(r.cars.map((c, i) => sur(r, c, i))); for (const e of r.events) say[e.t] = (say[e.t] || 0) + 1; } return { r, say }; };
+  const dur = kos(1, () => hum()), git = kos(1, (r, c) => r.aiInput(c)), git2 = kos(1, (r, c) => r.aiInput(c)), iki = kos(2, (r, c, i) => i ? hum() : r.aiInput(c));
+  ok(Math.abs(dur.r.t - C.GUNES.bas) < 0.1 && dur.r.gunes.mesafe === 0, 'duran oyuncuda güneş zamanında batmadı');
+  ok(dur.say.over === 1 && dur.say.batti === 1 && git.say.over === 1, 'bitiş olayı bir kez gelmeli');
+  ok(git.r.over && git.r.t > 120 && git.r.t < 480, 'koşu süresi aralık dışı: ' + git.r.t); ok(git.say.kapi === git.r.gunes.kapi - 1 && !git.say.finish, 'kapı sayımı');
+  ok(git.r.kapiOdul(1) > git.r.kapiOdul(5) && git.r.kapiOdul(5) > git.r.kapiOdul(13) && git.r.kapiOdul(200) > 0, 'kapı ödülü azalmıyor');
+  ok(git.r.gunes.mesafe === git2.r.gunes.mesafe && git.r.t === git2.r.t, 'güneş kipi belirlenimci değil');
+  ok(iki.r.t > dur.r.t && iki.r.gunes.mesafe < git.r.gunes.mesafe * 0.8, 'iki kişide güneş ortak, mesafe ortalama olmalı');
+  const r = new C.Race({ track: 0, cars: [{ car: 0, ctl: 'human' }], gunes: true }); for (let k = 0; k < 200; k++) r.step([hum()]); const s0 = r.gunes.sure, ts = r.gunes.taslar[0]; r.cars[0].x = ts.x; r.cars[0].z = ts.z; r.cars[0].li = -1; r.step([hum()]);
+  ok(!ts.var && r.gunes.tas === 1 && r.gunes.sure > s0 + 1, 'güneş taşı alınmadı'); ok(r.gunes.taslar.every(t => Math.abs(t.d) < r.tr.half), 'taş yol dışında');
+  ok(C.unvan(0).k === 0 && C.unvan(1e6).k === C.UNVAN.length - 1, 'unvan sınırları');
+  console.log('güneş: ' + git.r.t.toFixed(0) + ' sn, ' + git.r.gunes.mesafe.toFixed(0) + ' m, kapı ' + git.say.kapi);
+}
+// 11) Yapay zekâ öndeki yavaş araca saplanmaz: hızlı araç yavaşı geçer
+for (let ti = 0; ti < 3; ti++) {
+  const r = new C.Race({ track: ti, cars: [{ car: 0, ctl: 'ai', skill: 0.5 }, { car: 1, ctl: 'ai', skill: 1 }], laps: 2, seed: 9 }); let carp = 0;
+  for (let k = 0; k < 60 * 300 && !r.over; k++) { r.step(); for (const e of r.events) if (e.t === 'hit' && e.other !== undefined) carp++; }
+  ok(r.order()[0].idx === 1 && carp <= 3, C.TRACKS[ti].id + ': geçişte ' + carp + ' çarpışma'); console.log(C.TRACKS[ti].id + ' geçiş çarpışması ' + carp);
+}
 console.log(`${fails === 0 ? 'TÜM TESTLER GEÇTİ' : fails + ' HATA'}  (${((Date.now() - t0) / 1000).toFixed(1)} sn)`);
 process.exitCode = fails ? 1 : 0;

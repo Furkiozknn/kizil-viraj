@@ -1,4 +1,4 @@
-# Kızıl Viraj (15. Yarış) — durum (18 Ara 2026)
+# Kızıl Viraj (15. Yarış) — durum (22 Ara 2026, v0.2.0)
 
 Tek `index.html`, three.js 0.160 (CDN). Kısa ve hızlı arcade yarış: kay, çizgini bul, kendi hayaletini geç.
 
@@ -7,6 +7,8 @@ Tek `index.html`, three.js 0.160 (CDN). Kısa ve hızlı arcade yarış: kay, ç
   - zamana karşı (hayaletle, madalya);
   - yarış (3 yapay zekâ rakip, 3 tur, Kolay/Orta/Zor);
   - iki kişi aynı klavyede, üst/alt bölünmüş ekran, 2 yapay zekâ rakiple.
+  - Güneşi Kovala (v0.2.0): ortak süre güneştir (`GUNES` sabitleri). Kapı ödülü o çeyreğin tahmini süresine göre ve her
+    kapıda azalır; taş +1,6 sn, kayma saniyesi başına +0,6 sn, duvar −1,5 sn. İki kişide mesafe ortalamadır. Kayıt `save.gunes` / `gunesIki`.
 - **İçerik:** 3 pist (Liman Turu, Bağ Yolu, Kanyon Geçidi), 3 araç (Serçe, Kartal, Boğa).
   - Pist bir öncekinde bronzla açılır.
   - Araç madalya puanıyla açılır: Kartal 2, Boğa 5.
@@ -26,13 +28,11 @@ Tek `index.html`, three.js 0.160 (CDN). Kısa ve hızlı arcade yarış: kay, ç
 - `node test/core.test.mjs`: pistler, araç değerleri, viraj kararlılığı, yapay zekâ turları, belirlenimcilik, tur hilesi, hayalet, kayma, madalyalar.
 - `node test/profil-sim.mjs [profil dakika]`: 8 klavye oyuncusu profili; sonuç `test/sonuc/profil8.txt`.
 - **Tarayıcı:** `test/tarayici.mjs` (adım dosyaları `test/adim-*.json`) ve `test/gercek-girdi.mjs --driver test/surucu-klavye.js` (CDP tuş basılı tutma).
+  - "Güneşi Kovala" süresi: `node test/profil-sim.mjs gunes` (profillerde çoğunlukla 2,5-5 dk, 2,3-8 km).
+  - Rakip kaçınması: 18 benzetim yarışında araç çarpışması Kolay 73 → 24, Orta 56 → 27, Zor 176 → 14; bitiş süreleri ~aynı.
   - Ağır işler `sh test/kilitli.sh "<komut>"` ile ortak kilit altında.
 
-## Sürüm önerisi
-**v0.1.0**. README satırı: "v0.1.0: ilk sürüm — 3 pist, 3 araç, hayaletli zamana karşı, yapay zekâlı yarış, aynı klavyede iki kişi."
-
 ## Bilinen eksikler
-- Yapay zekâ çarpışmaktan kaçınmıyor.
 - Pistler düz.
 - Tuş atama yok.
 - Ses başsız tarayıcıda denenemedi.

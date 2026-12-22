@@ -4,7 +4,7 @@ Gün batımında kısa ve hızlı arcade yarış: el freniyle kay, çizgini bul,
 Tek kişi ya da aynı klavyede iki kişi (bölünmüş ekran).
 
 A short low-poly arcade racer at sunset for the browser: drift with the handbrake, chase your own ghost,
-race three AI cars or a friend in split screen. One HTML file, three.js.
+race three AI cars or a friend in split screen, or keep the sun from setting in Chase the Sun. One HTML file, three.js.
 
 **Oyna / Play:** https://furkiozknn.github.io/kizil-viraj/ · [itch.io](https://furkiozknn.itch.io/kizil-viraj)
 
@@ -14,6 +14,8 @@ race three AI cars or a friend in split screen. One HTML file, three.js.
 
 - **Zamana karşı:** kendi en iyi turunun hayaletiyle yarış; altın, gümüş, bronz madalya
 - **Yarış:** üç yapay zekâ rakip, üç tur; Kolay, Orta, Zor
+- **Güneşi Kovala:** güneş batarken sür; ışıklı kapılar, güneş taşları ve temiz kaymalar güneşi yükseltir, duvara
+  çarpmak alçaltır. Hava gerçekten kararır, farlar yanar. Tek kişi ya da güneşi paylaşan iki kişi
 - **İki kişi:** aynı klavyede, üst ve alt bölünmüş ekran, iki yapay zekâ rakiple
 
 Üç pist (Liman Turu, Bağ Yolu, Kanyon Geçidi) ve üç araç (Serçe, Kartal, Boğa). Pistler bir öncekinde
@@ -50,13 +52,15 @@ Testler: `node test/core.test.mjs`
 
 ## Bilinen eksikler
 
-Prototip. Yapay zekâ çarpışmaktan kaçınmıyor, pistler düz (yükseklik yok), tuş atama yok, çevrimiçi yok.
+Prototip. Pistler düz (yükseklik yok), tuş atama yok, çevrimiçi yok.
 Gerçek oyuncuyla, oyun koluyla ve telefonda denenmedi.
 
 ## Sürüm
 
 - `v0.1.0`: ilk sürüm. 3 pist, 3 araç, hayaletli zamana karşı, yapay zekâlı yarış, aynı klavyede iki kişi.
 - `v0.1.1`: direksiyon yönü düzeltildi (sol tuş sağa çeviriyordu; klavye, dokunmatik ve oyun kolu).
+- `v0.2.0`: yeni kip "Güneşi Kovala" (tek kişi ve ortak güneşli iki kişi); rakipler öndeki araca çarpmak yerine
+  geçiyor; menü küçük pencereye sığıyor.
 
 ## Lisans
 

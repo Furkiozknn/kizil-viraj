@@ -15,6 +15,23 @@ const PROF = [
   { ad: 'yayıncı', dk: 10, gec: 0.2, esik: 0.22, fren: 1.0, el: 0.2, hata: 0.008, kip: 'yaris' },
 ];
 const MED = (ti, ci, t) => { const m = C.medals(ti, ci); return t <= m.altin ? 3 : t <= m.gumus ? 2 : t <= m.bronz ? 1 : 0; };
+// node test/profil-sim.mjs gunes [tekrar]  → "Güneşi Kovala" kipinde profil başına mesafe ve süre
+if (process.argv[2] === 'gunes') {
+  const kez = +(process.argv[3] || 4);
+  for (const pr of PROF) for (let ti = 0; ti < 3; ti++) { const m = [], sn = [], ek = []; for (let n = 0; n < kez; n++) {
+    const rnd = C.mulberry32(pr.ad.length * 977 + n * 31 + ti), r = new C.Race({ track: ti, cars: [{ car: Math.min(ti, 1), ctl: 'human' }], seed: 1 + n, gunes: true }), c = r.cars[0], q = [], delay = Math.round(pr.gec / DT);
+    let steer = 0, errT = 0, errDir = 0, k = 0;
+    while (!r.over && k++ < 60 * 1200) {
+      const ai = r.aiInput(c); ai.b /= pr.fren; q.push(ai); const want = q.length > delay ? q.shift() : { t: 0, b: 0, s: 0 };
+      if (errT > 0) errT -= DT; else if (rnd() < pr.hata * DT * 10) { errT = 0.15 + rnd() * 0.2; errDir = rnd() < 0.6 ? 0 : (rnd() < 0.5 ? -1 : 1); }
+      const dir = errT > 0 ? errDir : want.s > pr.esik ? 1 : want.s < -pr.esik ? -1 : 0; steer = C.keySteer(steer, dir);
+      const sharp = Math.abs(r.tr.k[(c.li + 12) % r.tr.N]) > 0.03;
+      r.step([{ t: want.t > 0.5 ? 1 : 0, b: want.b > 0.3 ? 1 : 0, s: steer, h: sharp && c.speed() > 16 && rnd() < pr.el ? 1 : 0 }]);
+    }
+    m.push(Math.round(r.gunes.mesafe)); sn.push(Math.round(r.t)); ek.push(r.gunes.tas + '/' + r.gunes.kaymaSn.toFixed(0)); }
+    console.log(pr.ad.padEnd(8), C.TRACKS[ti].id.padEnd(7), 'mesafe', m.join(' '), '| sn', sn.join(' '), '| taş/kayma sn', ek.join(' ')); }
+  process.exit(0);
+}
 // isteğe bağlı: node test/profil-sim.mjs <profil> <dakika>  (2b harcama senaryosu için uzun oturum)
 const [fAd, fDk] = process.argv.slice(2);
 for (const pr0 of PROF) { if (fAd && pr0.ad !== fAd) continue; const pr = fDk ? Object.assign({}, pr0, { dk: +fDk }) : pr0;
