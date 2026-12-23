@@ -129,10 +129,10 @@
   <div class="altsira"><button class="btn" id="bTekrar">TEKRAR</button><button class="btn ikincil" id="bSonraki">Sonraki pist</button><button class="btn ikincil" id="bMarket2">Market</button><button class="btn ikincil" id="bMenu2">Menü</button></div>
   <div class="ipucu" style="margin-top:10px"><kbd>R</kbd> tekrar · <kbd>Esc</kbd> menü</div>
 </div></div>
-<script src="ceviri.js?v=0.9.1"></script>
-<script src="ortak.js?v=0.9.1"></script>
-<script src="sahne.js?v=0.9.1"></script>
-<script src="market.js?v=0.9.1"></script>
+<script src="ceviri.js?v=0.10.0"></script>
+<script src="ortak.js?v=0.10.0"></script>
+<script src="sahne.js?v=0.10.0"></script>
+<script src="market.js?v=0.10.0"></script>
 <script id="core">
 // ÇEKİRDEK: DOM yok. Pist, araç fiziği, tur sayımı, yapay zekâ, hayalet. Sabit adım (1/60 sn), belirlenimci.
 (function () {
@@ -1426,20 +1426,20 @@ Market.kur({
   gruplar: [{ id: 'standart', ad: ['Garaj', 'Garage'], not: ['Araç yükseltmeleri Zamana karşı ve İki kişi kiplerinde kapalıdır; rekor turuna sayılmaz.', 'Car upgrades are off in Time Trial and Two Players, and never count towards lap records.'] }, { id: 'ozel', ad: ['Gün batımına özel', 'Sunset specials'] }, { id: 'boya', ad: ['Boya', 'Paint'] }],
   nasil: ['Jeton her yarışın sonunda gelir: sıralama, madalya ve kayma arttırır. Güneş taşı Güneşi Kovala\'da toplanır. Kazandığın her jeton sürücü seviyeni de yükseltir.', 'You earn tokens after every race: place, medals and drifting raise them. Sun stones are collected in Chase the Sun. Every token you earn also raises your driver level.'],
   urunler: [
-    { id: 'motor', grup: 'standart', tur: 'kademe', ikon: 'motor', ad: ['Motor ayarı', 'Engine tune'], acik: ['Her kademe çekişi %4 artırır.', 'Each tier adds 4% power.'], fiyat: [{ jeton: 80 }, { jeton: 200 }, { jeton: 420 }], sv: [2, 4, 7] },
-    { id: 'lastik', grup: 'standart', tur: 'kademe', ikon: 'lastik', ad: ['Yarış lastiği', 'Race tyres'], acik: ['Her kademe tutuşu %3 artırır.', 'Each tier adds 3% grip.'], fiyat: [{ jeton: 80 }, { jeton: 200 }, { jeton: 420 }], sv: [2, 5, 8] },
+    { id: 'motor', grup: 'standart', kd: 'n', tur: 'kademe', ikon: 'motor', ad: ['Motor ayarı', 'Engine tune'], acik: ['Her kademe çekişi %4 artırır.', 'Each tier adds 4% power.'], fiyat: [{ jeton: 80 }, { jeton: 200 }, { jeton: 420 }], sv: [2, 4, 7] },
+    { id: 'lastik', grup: 'standart', kd: 'n', tur: 'kademe', ikon: 'lastik', ad: ['Yarış lastiği', 'Race tyres'], acik: ['Her kademe tutuşu %3 artırır.', 'Each tier adds 3% grip.'], fiyat: [{ jeton: 80 }, { jeton: 200 }, { jeton: 420 }], sv: [2, 5, 8] },
     { id: 'nitro', grup: 'standart', tur: 'stok', max: 3, ikon: 'tup', ad: ['Nitro tüpü', 'Nitro bottle'], acik: ['N tuşu ya da NİTRO düğmesi 2,5 saniye itiş verir. Yarış başına bir tane.', 'Press N or the NITRO button for a 2.5 second boost. One per race.'], fiyat: [{ jeton: 35 }], sv: [1] },
-    { id: 'itis', grup: 'ozel', tur: 'kademe', ikon: 'simsek', ad: ['Kayma ustalığı', 'Drift mastery'], acik: ['Kaymadan kazandığın itiş her kademede %15 uzar.', 'Boost earned from drifting lasts 15% longer per tier.'], fiyat: [{ jeton: 100 }, { jeton: 180, tas: 10 }, { jeton: 300, tas: 25 }], sv: [3, 5, 8] },
+    { id: 'itis', grup: 'ozel', kd: 'n', tur: 'kademe', ikon: 'simsek', ad: ['Kayma ustalığı', 'Drift mastery'], acik: ['Kaymadan kazandığın itiş her kademede %15 uzar.', 'Boost earned from drifting lasts 15% longer per tier.'], fiyat: [{ jeton: 100 }, { jeton: 180, tas: 10 }, { jeton: 300, tas: 25 }], sv: [3, 5, 8] },
     { id: 'mercek', grup: 'ozel', tur: 'stok', max: 3, ikon: 'gunes', ad: ['Güneş merceği', 'Sun lens'], acik: ['Güneşi Kovala\'ya 6 saniye fazla güneşle başlarsın. Koşu başına bir tane.', 'Start Chase the Sun with 6 extra seconds of sun. One per run.'], fiyat: [{ tas: 6 }], sv: [2] },
     { id: 'dumanPembe', grup: 'ozel', yer: 'duman', renk: 'radial-gradient(circle,#ffd3e6,#ff7fb2)', ton: 0xff8fbd, ad: ['Pembe duman', 'Pink smoke'], acik: ['Kayarken lastiklerinden pembe duman çıkar.', 'Your tyres leave pink smoke when you drift.'], fiyat: [{ jeton: 90 }], sv: [2] },
-    { id: 'dumanDeniz', grup: 'ozel', yer: 'duman', renk: 'radial-gradient(circle,#d2fff6,#2ec4b6)', ton: 0x4fe0d0, ad: ['Turkuaz duman', 'Teal smoke'], acik: ['Kayarken lastiklerinden turkuaz duman çıkar.', 'Your tyres leave teal smoke when you drift.'], fiyat: [{ jeton: 90, tas: 6 }], sv: [4] },
-    { id: 'alevMavi', grup: 'ozel', yer: 'alev', renk: 'radial-gradient(circle,#e6fbff,#3d8bff)', ton: 0x3d8bff, ton2: 0xbfeaff, ad: ['Mavi egzoz alevi', 'Blue exhaust flame'], acik: ['İtiş sırasında egzozdan mavi alev çıkar.', 'Boosting shoots blue flames from the exhaust.'], fiyat: [{ jeton: 150 }], sv: [4] },
-    { id: 'neon', grup: 'ozel', yer: 'neon', ikon: 'isik', ad: ['Alt ışık', 'Underglow'], acik: ['Aracının altı mavi ışıkla parlar.', 'A blue glow lights the road under your car.'], fiyat: [{ jeton: 220, tas: 12 }], sv: [6] },
+    { id: 'dumanDeniz', grup: 'ozel', kd: 'n', yer: 'duman', renk: 'radial-gradient(circle,#d2fff6,#2ec4b6)', ton: 0x4fe0d0, ad: ['Turkuaz duman', 'Teal smoke'], acik: ['Kayarken lastiklerinden turkuaz duman çıkar.', 'Your tyres leave teal smoke when you drift.'], fiyat: [{ jeton: 90, tas: 6 }], sv: [4] },
+    { id: 'alevMavi', grup: 'ozel', kd: 'n', yer: 'alev', renk: 'radial-gradient(circle,#e6fbff,#3d8bff)', ton: 0x3d8bff, ton2: 0xbfeaff, ad: ['Mavi egzoz alevi', 'Blue exhaust flame'], acik: ['İtiş sırasında egzozdan mavi alev çıkar.', 'Boosting shoots blue flames from the exhaust.'], fiyat: [{ jeton: 150 }], sv: [4] },
+    { id: 'neon', grup: 'ozel', kd: 'a', yer: 'neon', ikon: 'isik', ad: ['Alt ışık', 'Underglow'], acik: ['Aracının altı mavi ışıkla parlar.', 'A blue glow lights the road under your car.'], fiyat: [{ jeton: 220, tas: 12 }], sv: [6] },
     { id: 'boyaGece', grup: 'boya', yer: 'boya', renk: '#3b57c4', boya: 0x3b57c4, ad: ['Gece mavisi', 'Night blue'], acik: ['Akşamın son rengi.', 'The last colour of dusk.'], fiyat: [{ jeton: 50 }], sv: [1] },
     { id: 'boyaZeytin', grup: 'boya', yer: 'boya', renk: '#8aa33c', boya: 0x8aa33c, ad: ['Zeytin yeşili', 'Olive green'], acik: ['Bağ Yolu\'ndan bir ton.', 'A shade from Vineyard Road.'], fiyat: [{ jeton: 70 }], sv: [2] },
-    { id: 'boyaKar', grup: 'boya', yer: 'boya', renk: '#f4f1ea', boya: 0xf4f1ea, ad: ['Kar beyazı', 'Snow white'], acik: ['Gün batımını en iyi bu yansıtır.', 'Nothing catches the sunset better.'], fiyat: [{ jeton: 120 }], sv: [4] },
-    { id: 'boyaKizil', grup: 'boya', yer: 'boya', renk: '#d8262f', boya: 0xd8262f, ad: ['Kızıl Viraj kırmızısı', 'Kızıl Viraj red'], acik: ['Pistin kendi rengi.', 'The colour of the track itself.'], fiyat: [{ jeton: 160, tas: 8 }], sv: [6] },
-    { id: 'boyaAltin', grup: 'boya', yer: 'boya', renk: 'linear-gradient(135deg,#fff0b0,#e0a526 60%,#a86f12)', boya: 0xf0b429, ad: ['Altın varak', 'Gold leaf'], acik: ['Bütün pistlerde altın madalya alanlara.', 'For drivers with gold on every track.'], fiyat: [{ jeton: 350, tas: 20 }], sv: [9], kosul: () => medalPts() >= 9 ? null : ['Üç pistte de altın madalya gerekir', 'Needs a gold medal on all three tracks'] },
+    { id: 'boyaKar', grup: 'boya', kd: 'n', yer: 'boya', renk: '#f4f1ea', boya: 0xf4f1ea, ad: ['Kar beyazı', 'Snow white'], acik: ['Gün batımını en iyi bu yansıtır.', 'Nothing catches the sunset better.'], fiyat: [{ jeton: 120 }], sv: [4] },
+    { id: 'boyaKizil', grup: 'boya', kd: 'a', yer: 'boya', renk: '#d8262f', boya: 0xd8262f, ad: ['Kızıl Viraj kırmızısı', 'Kızıl Viraj red'], acik: ['Pistin kendi rengi.', 'The colour of the track itself.'], fiyat: [{ jeton: 160, tas: 8 }], sv: [6] },
+    { id: 'boyaAltin', grup: 'boya', kd: 'e', yer: 'boya', renk: 'linear-gradient(135deg,#fff0b0,#e0a526 60%,#a86f12)', boya: 0xf0b429, ad: ['Altın varak', 'Gold leaf'], acik: ['Bütün pistlerde altın madalya alanlara.', 'For drivers with gold on every track.'], fiyat: [{}], sv: [1], kosul: () => medalPts() >= 9 ? null : ['Üç pistte de altın madalya gerekir', 'Needs a gold medal on all three tracks'] },
   ],
   kayit: () => save.market, kaydet: () => { persist(); }, xp: () => save.kazanc, cuzdan: () => ({ jeton: save.jeton, tas: save.tas }), ode: f => { save.jeton -= f.jeton || 0; save.tas -= f.tas || 0; },
   ses: t => { audioInit(); if (t === 'al') { tone(784, 0.14, 'triangle', 0.14); tone(1175, 0.28, 'triangle', 0.14, 0.09); } else tone(660, 0.12, 'triangle', 0.12); },

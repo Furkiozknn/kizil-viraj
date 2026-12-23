@@ -28,6 +28,7 @@ bronz alınca, araçlar madalya puanıyla açılır.
 Her yarış jeton kazandırır; güneş taşları Güneşi Kovala'da toplanır. İkisiyle motor ayarı, lastik, nitro, güneş merceği,
 boya, renkli duman, egzoz alevi ve alt ışık alınır. Ürünlerin seviye kilidi ve sınırı vardır. Yükseltmeler yalnız Yarış ve
 tek kişilik Güneşi Kovala'da çalışır, rekor turuna sayılmaz. Gerçek parayla satış yoktur.
+Ürünler standart, nadir, altın ve efsane diye ayrılır; efsane parayla alınmaz, yalnız oyundaki bir başarıyla açılır.
 
 ## Kontroller
 
@@ -83,8 +84,9 @@ Gerçek oyuncuyla, oyun koluyla ve telefonda denenmedi.
 - `v0.7.0`: gerçek kayıt sesler: motor, lastik kayması ve çarpma. Motorun devri hıza ve gaza göre yükselir.
 - `v0.8.0`: pist kenarları doldu: lastik duvarları, viraj okları, saman balyaları, bayraklar, tribünler ve çadırlar. Kanyonda kaktüsler, bağ yolunda kağnılar var.
 - `v0.8.1`: tablet ve telefonda daha akıcı: kare hızı düşerse çözünürlük kendiliğinden kademeli azalır.
-- `v0.9.0`: market aÃ§Ä±ldÄ±: yarÄ±ÅŸlardan jeton, GÃ¼neÅŸi Kovala'dan gÃ¼neÅŸ taÅŸÄ± kazan; motor, lastik, nitro, gÃ¼neÅŸ merceÄŸi, boya, renkli duman, egzoz alevi ve alt Ä±ÅŸÄ±k al. ÃœrÃ¼nlerin seviye kilidi ve sÄ±nÄ±rÄ± var.
+- `v0.9.0`: market açıldı: yarışlardan jeton, Güneşi Kovala'dan güneş taşı kazan; motor, lastik, nitro, güneş merceği, boya, renkli duman, egzoz alevi ve alt ışık al. Ürünlerin seviye kilidi ve sınırı var.
 - `v0.9.1`: market kilit yazıları sürücü seviyesini kendi adıyla söyler; İngilizcede tekil para adı düzeldi.
+- `v0.10.0`: market ürünleri standart, nadir, altın ve efsane diye ayrıldı; her kademenin kendi rozeti ve çerçevesi var. Altın varak artık parayla değil, üç pistte altın madalyayla açılır.
 
 ## Lisans
 

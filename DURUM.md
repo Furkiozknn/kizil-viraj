@@ -1,4 +1,4 @@
-# Kızıl Viraj (15. Yarış) — durum (23 Ara 2026, v0.9.1)
+# Kızıl Viraj (15. Yarış) — durum (23 Ara 2026, v0.10.0)
 
 v0.2.1: araba modelleri `model/` (Kenney CC0; `modelCar`, `boyaliDoku`; yüklenmezse kutu arabalar) ve müzik `muzik/ufuk.ogg` (CC0; açılamazsa eski üretilen döngü).
 
@@ -98,12 +98,16 @@ Tek `index.html`, three.js 0.160 (`three/` klasörü). Kısa ve hızlı arcade y
 
 ## Market
 - Kurallar ve ekran `market.js` (bütün web oyunlarında aynı; burada değişirse ötekilere kopyala, test `test/market.test.mjs`). Ürünler, cüzdan ve ödül `index.html` içinde `// ---------- market`.
+- Kademe: üründe `kd` (yoksa standart, `n` nadir, `a` altın, `e` efsane). Efsanenin fiyatı `[{}]`, koşulu `kosul()`.
 - Kayıt: `save.jeton`, `save.tas`, `save.kazanc` (seviye bundan, eşik 50·n·(n−1)/2), `save.market` {al, tak, kapali}. Eski kayıt ilk açılışta madalya puanı ×40 + güneş mesafesi/100 jetonla başlar.
 - Yükseltme (`guc`), nitro ve mercek yalnız Yarış ve tek kişilik Güneşi Kovala'da. Yükseltmeyle ya da nitroyla dönülen tur `save.best`e yazılmaz; hayalet yalnız Zamana karşı'da tutulur.
 - Kazanç: yarış 60/40/28/18 × zorluk, zamana karşı 18 + madalya×9, iki kişi 25, güneş 8 + mesafe/80 (en çok 150), hepsine kayma puanı/60 (en çok 25).
 
 ## v0.9.0 (23.12.2026)
-- Market aÃ§Ä±ldÄ±: yarÄ±ÅŸlardan jeton, GÃ¼neÅŸi Kovala'dan gÃ¼neÅŸ taÅŸÄ± kazan; motor, lastik, nitro, gÃ¼neÅŸ merceÄŸi, boya, renkli duman, egzoz alevi ve alt Ä±ÅŸÄ±k al. ÃœrÃ¼nlerin seviye kilidi ve sÄ±nÄ±rÄ± var.
+- Market açıldı: yarışlardan jeton, Güneşi Kovala'dan güneş taşı kazan; motor, lastik, nitro, güneş merceği, boya, renkli duman, egzoz alevi ve alt ışık al. Ürünlerin seviye kilidi ve sınırı var.
 
 ## v0.9.1 (23.12.2026)
 - Market kilit yazıları sürücü seviyesini kendi adıyla söyler; İngilizcede tekil para adı düzeldi.
+
+## v0.10.0 (23.12.2026)
+- Market ürünleri standart, nadir, altın ve efsane diye ayrıldı; her kademenin kendi rozeti ve çerçevesi var. Altın varak artık parayla değil, üç pistte altın madalyayla açılır.
