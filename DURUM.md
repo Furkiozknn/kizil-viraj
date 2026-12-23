@@ -1,4 +1,4 @@
-# Kızıl Viraj (15. Yarış) — durum (22 Ara 2026, v0.5.0)
+# Kızıl Viraj (15. Yarış) — durum (23 Ara 2026, v0.6.0)
 
 v0.2.1: araba modelleri `model/` (Kenney CC0; `modelCar`, `boyaliDoku`; yüklenmezse kutu arabalar) ve müzik `muzik/ufuk.ogg` (CC0; açılamazsa eski üretilen döngü).
 
@@ -73,3 +73,12 @@ Tek `index.html`, three.js 0.160 (`three/` klasörü). Kısa ve hızlı arcade y
 
 ## v0.5.0 (23.12.2026)
 - Kısa ara sahneler: gün batımında liman yolu, son tur, güneşi kovalama ve yarışın sonları. Dokunuş ya da tuş hemen geçer; girişi menüdeki Hikâye düğmesi yeniden oynatır.
+
+## Doğa modelleri (v0.6.0, 23.12.2026)
+- Çam, meşe, çalı, kaya, kütük ve ot `model/doga/` (BOOM, Poly Forest, CC0). `doga(tür, yedekŞekil, renk, liste, yerleştir)` listeyi 150 m'lik karelere böler; model gelince `giydir` aynı kutuya oturtur ve yüzleri pistin paletine boyar. Yüklenmezse yedek şekiller (eski koni ve kayalar) kalır.
+- Uzaktaki kare sade çizilir (`dogaLod`, 90 m), ot 60 m'den sonra çizilmez. Ölçüm (PC, 1280x720): en çok 117 bin üçgen, 106 çizim, 60 kare/sn; iki kişide 60. Ayrıntılı hâli tek başına 370 bin üçgendi.
+- Yol boyu yerleşimi ikinci rastgele diziden gelir (`rk`); eski ağaçların yeri değişmedi. Virajın iç yanında ağaçlar geride durur, yol görünür. Hiçbiri çarpışmaya girmez.
+- Bütün mağaza görselleri yeni görünüşle çekildi (`test/adim-kapak.json`).
+
+## v0.6.0 (23.12.2026)
+- Yeni yol kenarları: katmanlı çamlar, meşeler, çalılar, kayalar ve ağaç gölgeleri. Bağ Yolu serviler ve zeytinlerle, Kanyon Geçidi kayalar ve kuru otlarla doldu.

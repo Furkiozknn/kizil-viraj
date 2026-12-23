@@ -72,6 +72,7 @@ Gerçek oyuncuyla, oyun koluyla ve telefonda denenmedi.
 - `v0.4.1`: telefonda KAY (el freni) düğmesi. Dar ekranda düğmeler ve hız yazısı üst üste binmez.
 - `v0.4.2`: three.js oyunun kendi klasöründen yüklenir; oyun başka bir siteye bağlı kalmadan açılır.
 - `v0.5.0`: kısa ara sahneler: gün batımında liman yolu, son tur, güneşi kovalama ve yarışın sonları. Dokunuş ya da tuş hemen geçer; girişi menüdeki Hikâye düğmesi yeniden oynatır.
+- `v0.6.0`: yeni yol kenarları: katmanlı çamlar, meşeler, çalılar, kayalar ve ağaç gölgeleri. Bağ Yolu serviler ve zeytinlerle, Kanyon Geçidi kayalar ve kuru otlarla doldu.
 
 ## Lisans
 
@@ -82,5 +83,7 @@ three.js 0.160.0 (`three/`): three.js yazarları, MIT. Bkz. `three/LICENSE`.
 Müzik: "Sketchbook 2024-09-22", Abstraction (Tallbeard Studios), [FREE Music Loop Bundle](https://tallbeard.itch.io/music-loop-bundle), CC0. Ayrıntı: `muzik/KAYNAK.txt`.
 
 Araba modelleri: Kenney, [Car Kit](https://kenney-assets.itch.io/car-kit), CC0. Ayrıntı: `model/KAYNAK.txt`.
+
+Ağaç, çalı ve kayalar: BOOM, [Poly Forest](https://boomstudio.itch.io/poly-forest), CC0. Ayrıntı: `model/KAYNAK.txt`.
 
 Pist müzikleri: NewC, [Spacewave](https://newc-42.itch.io/spacewave), CC0. Ayrıntı: `muzik/KAYNAK.txt`.

@@ -1,1 +1,34 @@
-[{"t": 0.3, "js": "CDP:Emulation.setDeviceMetricsOverride {\"width\": 1280, \"height\": 720, \"deviceScaleFactor\": 1, \"mobile\": false}"}, {"t": 3, "js": "window.__start({kip:'yaris',pist:2,arac:0,zor:1}); 'k'"}, {"t": 6.2, "js": "(function(){const r=window.__race;if(!r)return;const c=r.cars[0];window.__inp=[r.aiInput(c)];setTimeout(arguments.callee,16)})(); 'surucu'"}, {"t": 16, "js": "(()=>{const d=document.createElement(\"div\");d.id=\"kap\";d.style.cssText=\"position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:5% 6%;pointer-events:none;background:linear-gradient(180deg,rgba(30,22,50,0) 45%,rgba(30,22,50,.75));z-index:9\";d.innerHTML=\"<div style=\\\"font:800 clamp(40px,11vw,120px)/1 Segoe UI,sans-serif;letter-spacing:.06em;background:linear-gradient(180deg,#ffd166,#f08a5d 70%,#e8505b);-webkit-background-clip:text;color:transparent\\\">KIZIL V\u0130RAJ</div><div style=\\\"font:600 clamp(14px,2.6vw,30px) Segoe UI,sans-serif;color:#fff4e6;margin-top:.4em\\\">Kay, \u00e7izgini bul, hayaletini ge\u00e7 \u00b7 iki ki\u015fi ayn\u0131 klavyede</div>\";document.body.appendChild(d);for(const id of [\"hud0\",\"hud1\",\"harita\",\"sayac\"])document.getElementById(id).style.visibility=\"hidden\";return \"kapak\"})()"}, {"t": 16.5, "js": "CDP:Emulation.setDeviceMetricsOverride {\"width\": 1280, \"height\": 640, \"deviceScaleFactor\": 1, \"mobile\": false}"}, {"t": 17.5, "js": "PNG:yayin-gorsel/afis.png"}, {"t": 18, "js": "CDP:Emulation.setDeviceMetricsOverride {\"width\": 630, \"height\": 500, \"deviceScaleFactor\": 1, \"mobile\": false}"}, {"t": 19, "js": "PNG:yayin-gorsel/kapak.png"}]
+[
+{
+"t": 0.3,
+"js": "CDP:Emulation.setDeviceMetricsOverride {\"width\": 1280, \"height\": 640, \"deviceScaleFactor\": 1, \"mobile\": false}"
+},
+{
+"t": 3,
+"js": "(()=>{const s=document.createElement('style');s.textContent='#hud0,#hud1,#harita,#sayac,#gren,#dokun,#bilgi,[id^=ortak],.kayma{visibility:hidden!important}';document.head.appendChild(s);localStorage.setItem('kizil-viraj-sahne','1');window.__start({kip:'sure',pist:1,arac:2});return 'gizli'})()"
+},
+{
+"t": 3.2,
+"js": "(()=>{const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:3% 5%;pointer-events:none;background:linear-gradient(180deg,rgba(30,22,50,0) 45%,rgba(30,22,50,.8));z-index:99';d.innerHTML='<div style=\"font:800 clamp(40px,9.4vw,112px)/1.1 Segoe UI,sans-serif;letter-spacing:.06em;background:linear-gradient(180deg,#ffd166,#f08a5d 70%,#e8505b);-webkit-background-clip:text;color:transparent\">KIZIL VİRAJ</div><div style=\"font:600 clamp(14px,2.6vw,30px) Segoe UI,sans-serif;color:#fff4e6;margin-top:.3em\">Kay, çizgini bul, kendi hayaletini geç</div>';document.body.appendChild(d);return 'kapak'})()"
+},
+{
+"t": 6.2,
+"js": "(function(){clearTimeout(window.__z);const r=window.__race;if(r){const c=r.cars[0],a=r.aiInput(c),k=Math.abs(r.tr.k[(c.li+8)%r.tr.N]);window.__inp=[k>0.02&&c.speed()>17?{t:0.85,b:0,s:a.s>0?1:-1,h:1}:a];}window.__z=setTimeout(arguments.callee,16)})(); 'sürücü'"
+},
+{
+"t": 16.8,
+"js": "PNG:yayin-gorsel/afis.png"
+},
+{
+"t": 18.5,
+"js": "CDP:Emulation.setDeviceMetricsOverride {\"width\": 630, \"height\": 500, \"deviceScaleFactor\": 1, \"mobile\": false}"
+},
+{
+"t": 19,
+"js": "window.__start({kip:'sure',pist:1,arac:2}); 'yeniden'"
+},
+{
+"t": 32.45,
+"js": "PNG:yayin-gorsel/kapak.png"
+}
+]

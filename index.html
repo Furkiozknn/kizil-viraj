@@ -126,9 +126,9 @@
   <div class="altsira"><button class="btn" id="bTekrar">TEKRAR</button><button class="btn ikincil" id="bSonraki">Sonraki pist</button><button class="btn ikincil" id="bMenu2">Menü</button></div>
   <div class="ipucu" style="margin-top:10px"><kbd>R</kbd> tekrar · <kbd>Esc</kbd> menü</div>
 </div></div>
-<script src="ceviri.js?v=0.5.0"></script>
-<script src="ortak.js?v=0.5.0"></script>
-<script src="sahne.js?v=0.5.0"></script>
+<script src="ceviri.js?v=0.6.0"></script>
+<script src="ortak.js?v=0.6.0"></script>
+<script src="sahne.js?v=0.6.0"></script>
 <script id="core">
 // ÇEKİRDEK: DOM yok. Pist, araç fiziği, tur sayımı, yapay zekâ, hayalet. Sabit adım (1/60 sn), belirlenimci.
 (function () {
@@ -552,9 +552,9 @@ const PAL = {
   asfalt: 0x3b3552, asfaltKenar: 0x2c273f, cizgi: 0xf3e6d0, kerbK: 0xe0533f, kerbB: 0xf3e6d0,
   isikSicak: 0xffc48a, isikSoguk: 0x8a7fe0, zeminSoguk: 0x4a3046, gece: 0x1e1632,
   temalar: [
-    { zemin: 0x6f8f5b, zemin2: 0x5d7d4f, deniz: 0x3f5f95, agac: 0x2f5a45, agac2: 0x47734f, kaya: 0x8c7b8f, duvarA: 0xf3e6d0, duvarB: 0x3f5f95, dag: 0x5a3f6e },
-    { zemin: 0x8f9a4e, zemin2: 0x7a8743, deniz: null, agac: 0x2e4f3a, agac2: 0x5e6b2e, kaya: 0x9a8a78, duvarA: 0xf3e6d0, duvarB: 0x8a3b4f, dag: 0x684a72 },
-    { zemin: 0xc0744a, zemin2: 0xa9623f, deniz: null, agac: 0x6b7a3e, agac2: 0x8a6a3a, kaya: 0xa85a3a, duvarA: 0xf3e6d0, duvarB: 0x5a3f6e, dag: 0x8a4a50 },
+    { zemin: 0x6f8f5b, zemin2: 0x5d7d4f, deniz: 0x3f5f95, agac: 0x2f5a45, agac2: 0x47734f, kaya: 0x8c7b8f, govde: 0x6d4c41, ot: 0x74935a, duvarA: 0xf3e6d0, duvarB: 0x3f5f95, dag: 0x5a3f6e },
+    { zemin: 0x8f9a4e, zemin2: 0x7a8743, deniz: null, agac: 0x2e4f3a, agac2: 0x5e6b2e, kaya: 0x9a8a78, govde: 0x6b5040, ot: 0x98a052, duvarA: 0xf3e6d0, duvarB: 0x8a3b4f, dag: 0x684a72 },
+    { zemin: 0xc0744a, zemin2: 0xa9623f, deniz: null, agac: 0x6b7a3e, agac2: 0x8a6a3a, kaya: 0xa85a3a, govde: 0x8a6248, ot: 0xb5864a, duvarA: 0xf3e6d0, duvarB: 0x5a3f6e, dag: 0x8a4a50 },
   ],
   araba: [0x2ec4b6, 0xff9f1c, 0xe85d75, 0x9b8cff, 0xf4f1de],
   hayalet: 0xbfe8ff,
@@ -607,7 +607,11 @@ scene.add(sky);
 
 // ---------- pist sahnesi ----------
 let world = null;
-function disposeWorld() { if (!world) return; scene.remove(world.g); world.g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); world = null; }
+// doğa modelleri: Poly Forest (CC0, model/KAYNAK.txt). Renkleri pistin paletinden gelir; yüklenmezse düz koni ve kayalar kalır
+const golgeMat = new THREE.MeshBasicMaterial({ color: PAL.gece, transparent: true, opacity: 0.3, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+const DOGA = {}, dogaGeo = {}; let bitki = [];
+const dogaMat = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: gm });
+function disposeWorld() { if (!world) return; scene.remove(world.g); world.g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); world = null; bitki = []; }
 function buildWorld(ti) {
   disposeWorld();
   const tr = C.TRACK_CACHE(ti), th = PAL.temalar[tr.def.tema], g = new THREE.Group(), rnd = C.mulberry32(77 + ti);
@@ -670,27 +674,47 @@ function buildWorld(ti) {
   const near = (x, z, m) => { for (let i = 0; i < N; i += 3) { const dx = x - tr.x[i], dz = z - tr.z[i]; if (dx * dx + dz * dz < m * m) return true; } return false; };
   const place = (count, minD, maxR) => { const out = []; let guard = 0; while (out.length < count && guard++ < count * 20) { const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * (maxR || rad - 8); const x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r; if (!near(x, z, tr.wall + minD)) out.push([x, z, rnd()]); } return out; };
   const inst = (geo0, mat, list, fn) => { const geo = geo0.index ? geo0.toNonIndexed() : geo0; geo.computeVertexNormals(); const m = new THREE.InstancedMesh(geo, mat, list.length), o = new THREE.Object3D(); list.forEach((p, i) => { fn(o, p); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); g.add(m); return m; };
+  // bitki ve kaya: 150 m'lik karelere bölünür, kamera görmediği kareyi çizmez, uzaktakini sade çizer (dogaLod). Model gelince aynı yere, aynı boya giydirilir
+  const doga = (tur, geo0, renk, list, fn) => { const kare = {}; for (const p of list) (kare[Math.floor(p[0] / 150) + '_' + Math.floor(p[1] / 150)] ||= []).push(p); geo0.computeBoundingBox();
+    for (const k in kare) { const m = inst(geo0, flat(renk.yaprak ?? renk.tas), kare[k], fn), c = new THREE.Color(); kare[k].forEach((p, i) => { const v = 0.84 + p[2] * 0.3; m.setColorAt(i, c.setRGB(v * 1.05, v, v * 0.94)); }); const b = { m, tur, renk, sade: geo0, kutu: geo0.boundingBox, tema: tr.def.tema }; bitki.push(b); giydir(b); } };
   const flat = (c) => new THREE.MeshToonMaterial({ color: c, gradientMap: gm });
+  // yol boyu: ikinci rastgele dizi (eski yerleşimi kaydırmaz). Virajın iç yanı boş kalır ki ileri görünsün
+  const rk = C.mulberry32(900 + ti), boy = (adim, uzak, ol) => { const out = []; for (let i = 0; i < N; i += adim) for (const sg of [-1, 1]) { const kume = 0.5 + 0.5 * Math.sin(i * 0.021 * (sg > 0 ? 1.3 : 1) + sg * 2 + ti); if (rk() > ol * (0.35 + kume)) continue;
+      let ic = 0; for (let j = 0; j < 30; j += 3) ic = Math.max(ic, tr.k[(i + j) % N] * sg); const o = sg * (tr.wall + 4 + (ic > 0.006 ? 16 : 0) + rk() * rk() * uzak), x = tr.x[i] - tr.tz[i] * o, z = tr.z[i] + tr.tx[i] * o; if (!near(x, z, tr.wall + 3)) out.push([x, z, rk()]); } return out; };
+  const YAP = { yaprak: th.agac, govde: th.govde }, YAP2 = { yaprak: th.agac2, govde: th.govde }, TAS = { tas: th.kaya };
+  const golge = (list, en, uz) => { const m = inst(new THREE.CircleGeometry(1, 10), golgeMat, list, (o, p) => { const s = 0.7 + p[2] * 0.7; o.rotation.set(-Math.PI / 2, 0, -Math.atan2(-SUN.z, -SUN.x)); o.scale.set(uz * s, en * s, 1); o.position.set(p[0] - SUN.x * uz * s * 0.85, 0.02, p[1] - SUN.z * uz * s * 0.85); }); m.renderOrder = 1; };
+  const kaya = (list, r, y) => { const f = (o, p) => { const s = 0.8 + p[2] * 1.6; o.position.set(p[0], y * s, p[1]); o.scale.set(s * 1.3, s * 0.8, s); o.rotation.y = p[2] * 5; }; doga('rock-large', new THREE.DodecahedronGeometry(r, 0), TAS, list.filter((p, i) => i % 3 === 0), f); doga('rock-medium', new THREE.DodecahedronGeometry(r * 0.8, 0), TAS, list.filter((p, i) => i % 3), f); };
+  const cali = (list, r) => doga('cali', new THREE.IcosahedronGeometry(r, 0), YAP2, list, (o, p) => { const s = 0.6 + p[2]; o.position.set(p[0], 0.55 * r * s, p[1]); o.scale.set(s, s * 0.8, s); o.rotation.y = p[2] * 6; });
+  const mese = (list, h) => doga('tree-oak', new THREE.ConeGeometry(h * 0.32, h, 6), YAP2, list, (o, p) => { const s = 0.75 + p[2] * 0.6; o.position.set(p[0], h / 2 * s, p[1]); o.scale.setScalar(s); o.rotation.y = p[2] * 6; });
   if (tr.def.tema === 0) {
-    inst(new THREE.ConeGeometry(2.6, 9, 6), flat(th.agac), place(260, 6), (o, p) => { const s = 0.7 + p[2] * 0.8; o.position.set(p[0], 4.5 * s, p[1]); o.scale.setScalar(s); o.rotation.y = p[2] * 6; });
-    inst(new THREE.IcosahedronGeometry(2.2, 0), flat(th.agac2), place(160, 5), (o, p) => { const s = 0.6 + p[2]; o.position.set(p[0], 1.2 * s, p[1]); o.scale.set(s, s * 0.8, s); });
-    inst(new THREE.DodecahedronGeometry(2.4, 0), flat(th.kaya), place(40, 8, rad + 6), (o, p) => { const s = 0.8 + p[2] * 1.6; o.position.set(p[0], 0.4 * s, p[1]); o.scale.set(s * 1.3, s * 0.7, s); o.rotation.y = p[2] * 5; });
+    const hepsi = place(260, 6).concat(boy(5, 26, 0.6)), cam = hepsi.filter((p, i) => i % 3), ms = hepsi.filter((p, i) => i % 3 === 0);
+    doga('tree-pine', new THREE.ConeGeometry(2.6, 9, 6), YAP, cam, (o, p) => { const s = 0.7 + p[2] * 0.8; o.position.set(p[0], 4.5 * s, p[1]); o.scale.setScalar(s); o.rotation.y = p[2] * 6; });
+    mese(ms, 7.5); golge(cam, 2.1, 9); golge(ms, 2.4, 7);
+    cali(place(160, 5).concat(boy(6, 10, 0.55)), 1.5);
+    kaya(place(40, 8, rad + 6).concat(boy(17, 12, 0.4)), 2.2, 0.35);
     // deniz feneri
     const a = rnd() * 6.28, lx = cx + Math.cos(a) * (rad - 12), lz = cz + Math.sin(a) * (rad - 12);
     const tw = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 3, 22, 8), flat(0xf3e6d0)); tw.position.set(lx, 11, lz); g.add(tw);
     const bnd = new THREE.Mesh(new THREE.CylinderGeometry(2.45, 2.65, 4, 8), flat(0xe0533f)); bnd.position.set(lx, 12, lz); g.add(bnd);
     const lamp = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, 3, 8), new THREE.MeshBasicMaterial({ color: 0xffe2a8 })); lamp.position.set(lx, 23.5, lz); g.add(lamp);
   } else if (tr.def.tema === 1) {
-    inst(new THREE.ConeGeometry(1.4, 12, 6), flat(th.agac), place(170, 6), (o, p) => { const s = 0.7 + p[2] * 0.6; o.position.set(p[0], 6 * s, p[1]); o.scale.setScalar(s); });
+    // servi: çam modeli inceltilir
+    const sv = place(170, 6).concat(boy(9, 8, 0.45));
+    doga('tree-pine', new THREE.ConeGeometry(1.4, 12, 6), YAP, sv, (o, p) => { const s = 0.7 + p[2] * 0.6; o.position.set(p[0], 6 * s, p[1]); o.scale.setScalar(s); o.rotation.y = p[2] * 6; }); golge(sv, 1.2, 11);
     // bağ sıraları
     const rows = []; for (let k = 0; k < 900 && rows.length < 420; k++) { const x = cx + (rnd() - 0.5) * rad * 1.8, z = cz + (rnd() - 0.5) * rad * 1.8; if (Math.hypot(x - cx, z - cz) < rad - 10 && !near(x, z, tr.wall + 6)) rows.push([x, z, rnd()]); }
-    inst(new THREE.BoxGeometry(14, 1.5, 1.1), flat(th.agac2), rows, (o, p) => { o.position.set(Math.round(p[0] / 4) * 4, 0.75, Math.round(p[1] / 4) * 4); });
-    inst(new THREE.DodecahedronGeometry(2, 0), flat(th.kaya), place(30, 8), (o, p) => { const s = 0.7 + p[2]; o.position.set(p[0], 0.5 * s, p[1]); o.scale.set(s * 1.2, s * 0.7, s); });
+    doga('asma', new THREE.BoxGeometry(14, 1.5, 1.1), YAP2, rows, (o, p) => { o.position.set(Math.round(p[0] / 4) * 4, 0.75, Math.round(p[1] / 4) * 4); });
+    const zy = boy(13, 22, 0.5); mese(zy, 5); golge(zy, 1.7, 5);
+    kaya(place(30, 8).concat(boy(19, 10, 0.4)), 1.9, 0.35);
   } else {
     inst(new THREE.CylinderGeometry(1, 1.15, 1, 7), flat(th.kaya), place(34, 30, rad + 120), (o, p) => { const s = 18 + p[2] * 30; o.position.set(p[0], s * 0.9 / 2, p[1]); o.scale.set(s, s * 0.9, s * (0.8 + p[2] * 0.4)); o.rotation.y = p[2] * 4; });
-    inst(new THREE.DodecahedronGeometry(2.2, 0), flat(0x8a4a3a), place(150, 6), (o, p) => { const s = 0.6 + p[2] * 1.4; o.position.set(p[0], 0.5 * s, p[1]); o.scale.set(s * 1.3, s * 0.8, s); o.rotation.y = p[2] * 6; });
-    inst(new THREE.IcosahedronGeometry(1.2, 0), flat(th.agac), place(140, 5), (o, p) => { const s = 0.6 + p[2] * 0.7; o.position.set(p[0], 0.7 * s, p[1]); o.scale.set(s, s * 0.7, s); });
+    TAS.tas = 0x8a4a3a; const ky = place(150, 6).concat(boy(9, 16, 0.5)); kaya(ky, 2, 0.4); golge(ky, 2, 3.4);
+    YAP2.yaprak = th.agac; cali(place(140, 5).concat(boy(8, 10, 0.5)), 1.2);
+    doga('thin-log', new THREE.BoxGeometry(5, 0.9, 1.4), YAP, boy(23, 8, 0.6), (o, p) => { o.position.set(p[0], 0.4, p[1]); o.scale.setScalar(0.7 + p[2] * 0.5); o.rotation.y = p[2] * 6; });
   }
+  // omuzda ot öbekleri: hızı gösterir. Yalnız modelle çizilir
+  { const ot = []; for (let i = 0; i < N; i += 2) for (const sg of [-1, 1]) { if (rk() > 0.42) continue; const o = sg * (tr.wall - 0.5 - rk() * rk() * 3.4); ot.push([tr.x[i] - tr.tz[i] * o, tr.z[i] + tr.tx[i] * o, rk()]); }
+    doga('grass-patch', new THREE.ConeGeometry(0.01, 0.7, 3), { yaprak: th.ot, govde: th.ot }, ot, (o, p) => { const s = 0.6 + p[2] * 0.8; o.position.set(p[0], 0.31 * s, p[1]); o.scale.setScalar(s); o.rotation.y = p[2] * 6; }); }
   // uzak dağ siluetleri (sisle mora döner)
   { const list = []; for (let k = 0; k < 46; k++) { const a = k / 46 * Math.PI * 2 + rnd() * 0.1, r = rad + 420 + rnd() * 380; list.push([cx + Math.cos(a) * r, cz + Math.sin(a) * r, rnd()]); }
     inst(new THREE.ConeGeometry(1, 1, 5), flat(th.dag), list, (o, p) => { const s = 130 + p[2] * 160; o.position.set(p[0], s * 0.35, p[1]); o.scale.set(s * 1.4, s * 0.7, s * 1.2); o.rotation.y = p[2] * 3; }); }
@@ -700,12 +724,54 @@ function buildWorld(ti) {
   return world;
 }
 
+// modeli yerine geçtiği şeklin kutusuna oturtur, yüzleri pistin paletine boyar
+function giydir(b) {
+  const cali = b.tur === 'asma' || b.tur === 'cali', D = DOGA[cali ? 'bush-large' : b.tur]; if (!D) return; const k = b.tur + b.tema + b.kutu.max.y.toFixed(2);
+  if (!dogaGeo[k]) {
+    const K = b.kutu, h = K.max.y - K.min.y, D0 = D.kutu, dy = D0.max.y - D0.min.y, dx = Math.max(D0.max.x - D0.min.x, D0.max.z - D0.min.z), en = Math.min(K.max.x - K.min.x, K.max.z - K.min.z) || h;
+    const uz = b.tur === 'thin-log' ? h / dy : b.tur === 'grass-patch' ? h * 1.1 / dx : b.tur === 'tree-oak' ? h / dy : en / dx, P = [], R = [], c = new THREE.Color(), renk = {}; for (const r in b.renk) renk[r] = new THREE.Color(b.renk[r]);
+    const mx = (D0.max.x + D0.min.x) / 2, mz = (D0.max.z + D0.min.z) / 2, n = D.pos.length / 3;
+    // [x, z, en, boy, ton]: asma sırası beş, çalı üç öbekten kurulur
+    const OB = b.tur === 'asma' ? [0, 1, 2, 3, 4].map(q => [(q - 2) * 2.8, 0, 2.6, 0.86 + 0.14 * Math.sin(q * 2.4 + 1), 1]) : b.tur === 'cali' ? [[0, 0, 0.8, 1, 1], [en * 0.42, en * 0.22, 0.55, 0.66, 1.25], [-en * 0.3, en * 0.36, 0.45, 0.5, 0.8]] : [[0, 0, 1, 1, 1]];
+    for (const [ox, oz, X, yk, tn] of OB) for (let i = 0; i < n; i++) { const t = (i / 3) | 0, y = (D.pos[i * 3 + 1] - D0.min.y) / dy;
+      P.push((D.pos[i * 3] - mx) * uz * X + ox, K.min.y + y * h * yk, (D.pos[i * 3 + 2] - mz) * uz * (b.tur === 'asma' ? 1.25 : X) + oz);
+      c.copy(renk[D.rol[t]] || renk.yaprak || renk.tas).multiplyScalar(D.ton[t] * tn * (0.7 + 0.45 * y)); R.push(c.r, c.g, c.b); }
+    const g = dogaGeo[k] = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(R, 3)); g.computeVertexNormals();
+  }
+  if (!dogaGeo[k + 'u']) { // uzak hâl: birkaç üçgenlik gövde ve taç
+    const K = b.kutu, h = K.max.y - K.min.y, r = (K.max.x - K.min.x) / 2, P = [], R = [], c = new THREE.Color(), kat = (g0, renk, ton, y, sx = 1, sy = 1) => { const g = (g0.index ? g0.toNonIndexed() : g0).scale(sx, sy, sx).translate(0, K.min.y + y, 0), q = g.attributes.position; for (let i = 0; i < q.count; i++) { P.push(q.getX(i), q.getY(i), q.getZ(i)); c.set(renk).multiplyScalar(ton * (0.7 + 0.45 * (q.getY(i) - K.min.y) / h)); R.push(c.r, c.g, c.b); } };
+    const Y = b.renk.yaprak ?? b.renk.tas, T = b.renk.govde;
+    if (b.tur === 'tree-pine') { kat(new THREE.CylinderGeometry(r * 0.24, r * 0.3, h * 0.3, 4, 1, true), T, 1, h * 0.15); kat(new THREE.ConeGeometry(r, h * 0.5, 6, 1), Y, 0.95, h * 0.5); kat(new THREE.ConeGeometry(r * 0.72, h * 0.42, 6, 1), Y, 1.08, h * 0.79); }
+    else if (b.tur === 'tree-oak') { kat(new THREE.CylinderGeometry(r * 0.2, r * 0.26, h * 0.45, 4, 1, true), T, 1, h * 0.22); kat(new THREE.IcosahedronGeometry(1, 0), Y, 1, h * 0.7, r * 1.05, h * 0.3); }
+    else if (b.tur === 'asma') for (let q = 0; q < 5; q++) { const g = new THREE.OctahedronGeometry(1, 0).scale(1.7, h * 0.52, 0.7).translate((q - 2) * 2.8, 0, 0); kat(g, Y, 1, h * 0.45); }
+    else { const g = (b.sade.index ? b.sade.toNonIndexed() : b.sade.clone()).translate(0, -K.min.y, 0); kat(g, Y, 1, 0); }
+    const g = dogaGeo[k + 'u'] = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(R, 3)); g.computeVertexNormals();
+  }
+  b.yakin = dogaGeo[k]; b.uzak = b.tur === 'grass-patch' ? null : dogaGeo[k + 'u']; b.m.geometry = b.yakin; b.m.material = dogaMat; b.m.computeBoundingSphere();
+}
+// her karede: 90 m'den yakındaki kare ayrıntılı, uzaktaki sade; otlar uzakta hiç çizilmez
+function dogaLod(kam) {
+  for (const b of bitki) { if (!b.yakin) continue; const S = b.m.boundingSphere; let d = 1e9; for (const c of kam) d = Math.min(d, Math.hypot(c.position.x - S.center.x, c.position.z - S.center.z) - S.radius);
+    if (b.uzak) b.m.geometry = d < 90 ? b.yakin : b.uzak; else b.m.visible = d < 60; }
+}
+async function dogaYukle(L) {
+  for (const ad of ['tree-pine', 'tree-oak', 'bush-large', 'rock-large', 'rock-medium', 'thin-log', 'grass-patch']) {
+    const s = (await L.loadAsync('model/doga/' + ad + '.glb')).scene; s.updateMatrixWorld(true);
+    s.traverse(o => { if (!o.isMesh) return; const g = o.geometry.toNonIndexed().applyMatrix4(o.matrixWorld), u = g.attributes.uv, im = o.material.map.image, cv = document.createElement('canvas'), W = cv.width = im.width, H = cv.height = im.height, x = cv.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0);
+      const px = x.getImageData(0, 0, W, H).data, rol = [], ton = [], top = {}; g.computeBoundingBox();
+      for (let i = 0; i < u.count; i += 3) { const a = Math.min(W - 1, ((u.getX(i) + u.getX(i + 1) + u.getX(i + 2)) / 3 % 1 * W) | 0), b = Math.min(H - 1, ((u.getY(i) + u.getY(i + 1) + u.getY(i + 2)) / 3 % 1 * H) | 0), q = (b * W + a) * 4, r = px[q], y = px[q + 1], m = px[q + 2], t = r + y + m, ro = y > r && y > m ? 'yaprak' : r > m * 1.4 ? 'govde' : r > 200 ? 'govde' : 'tas'; rol.push(ro); ton.push(t); (top[ro] ||= []).push(t); }
+      for (const r in top) top[r] = top[r].reduce((a, b) => a + b, 0) / top[r].length;
+      DOGA[ad] = { pos: g.attributes.position.array, kutu: g.boundingBox, rol, ton: ton.map((t, i) => t / top[rol[i]] * (0.94 + ((i * 7919) % 13) / 100)) }; });
+    for (const b of bitki) if (b.tur === ad || (ad === 'bush-large' && (b.tur === 'asma' || b.tur === 'cali'))) giydir(b);
+  }
+}
+
 // ---------- araç modeli ----------
 const outlineMat = new THREE.MeshBasicMaterial({ color: PAL.gece, side: THREE.BackSide });
 // araba modelleri: Kenney Car Kit (CC0, model/KAYNAK.txt); yüklenmezse aşağıdaki kutu arabalar kullanılır
 const MODEL = [null, null, null]; let mapImg = null; const boyali = {};
 import('three/addons/loaders/GLTFLoader.js').then(async ({ GLTFLoader }) => {
-  const L = new GLTFLoader(), ad = ['hatchback-sports', 'sedan-sports', 'race'];
+  const L = new GLTFLoader(), ad = ['hatchback-sports', 'sedan-sports', 'race']; dogaYukle(L).catch(e => console.log('doğa modeli yok: ' + e));
   for (let i = 0; i < 3; i++) {
     const s = (await L.loadAsync('model/' + ad[i] + '.glb')).scene; s.updateMatrixWorld(true); const P = { body: [], wheels: [] };
     s.traverse(o => { if (!o.isMesh) return; mapImg = o.material.map.image; const g = o.geometry.clone();
@@ -1125,6 +1191,7 @@ function frame(now) {
   if (AC) musicTick();
   const W = innerWidth, H = innerHeight;
   if (state === 'sahne') Sahne.kare(dtr);
+  dogaLod(state !== 'sahne' && players === 2 ? cams : [cams[0]]);
   if (state === 'sahne') { renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H); renderer.render(scene, cams[0]); return; }   // araçları ve kamerayı sahnenin karesi yürüttü
   if (race && race.gunes && (state === 'race' || state === 'result')) gunesGoster(now);
   if (state === 'race' && race) {
@@ -1299,7 +1366,7 @@ window.__start = (o) => { Object.assign(save, o || {}); startRace(); };
 window.__save = save;
 requestAnimationFrame(frame);
 // dil, ses seviyesi, paylaşma
-Ortak.kur({ kose: { right: '28px', top: '8px' }, adres: 'https://furkiozknn.github.io/kizil-viraj/', kaynak: ['Abstraction · FREE Music Loop Bundle · tallbeard.itch.io · CC0', 'NewC · Spacewave · newc-42.itch.io · CC0', 'Kenney · Car Kit · kenney-assets.itch.io · CC0'], menude: () => state === 'menu' || state === 'pause', ust: () => state === 'pause' ? $('harita').getBoundingClientRect().bottom : 0,
+Ortak.kur({ kose: { right: '28px', top: '8px' }, adres: 'https://furkiozknn.github.io/kizil-viraj/', kaynak: ['Abstraction · FREE Music Loop Bundle · tallbeard.itch.io · CC0', 'NewC · Spacewave · newc-42.itch.io · CC0', 'Kenney · Car Kit · kenney-assets.itch.io · CC0', 'BOOM · Poly Forest · boomstudio.itch.io · CC0'], menude: () => state === 'menu' || state === 'pause', ust: () => state === 'pause' ? $('harita').getBoundingClientRect().bottom : 0,
   paylas: () => state !== 'result' || !race ? '' : mode === 'gunes' ? `Kızıl Viraj'da güneşin arkasından ${(race.gunes.mesafe / 1000).toFixed(2)} km gittim. Sen ne kadar gidersin?` : race.cars[0].laps.length ? `Kızıl Viraj'da ${race.tr.def.ad} pistini ${C.fmtTime(Math.min(...race.cars[0].laps))} sürede döndüm. Geçebilir misin?` : '' });
 </script>
 </body>

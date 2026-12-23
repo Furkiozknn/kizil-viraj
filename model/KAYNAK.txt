@@ -2,3 +2,8 @@ Araba modelleri: "Car Kit", Kenney
 https://kenney-assets.itch.io/car-kit
 Lisans: CC0 (kamu malı)
 Boya rengi oyunda oyuncunun rengine çevrilir.
+
+Ağaç, çalı, kaya, kütük ve ot (doga/): "Poly Forest", BOOM
+https://boomstudio.itch.io/poly-forest
+Lisans: CC0 (kamu malı)
+Dosyalar değiştirilmedi; renkler oyunda pistin paletine çevrilir.
