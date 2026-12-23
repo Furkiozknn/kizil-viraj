@@ -126,9 +126,9 @@
   <div class="altsira"><button class="btn" id="bTekrar">TEKRAR</button><button class="btn ikincil" id="bSonraki">Sonraki pist</button><button class="btn ikincil" id="bMenu2">Menü</button></div>
   <div class="ipucu" style="margin-top:10px"><kbd>R</kbd> tekrar · <kbd>Esc</kbd> menü</div>
 </div></div>
-<script src="ceviri.js?v=0.6.0"></script>
-<script src="ortak.js?v=0.6.0"></script>
-<script src="sahne.js?v=0.6.0"></script>
+<script src="ceviri.js?v=0.7.0"></script>
+<script src="ortak.js?v=0.7.0"></script>
+<script src="sahne.js?v=0.7.0"></script>
 <script id="core">
 // ÇEKİRDEK: DOM yok. Pist, araç fiziği, tur sayımı, yapay zekâ, hayalet. Sabit adım (1/60 sn), belirlenimci.
 (function () {
@@ -912,6 +912,16 @@ function parcaCal(ad) {
     parca = { s, k }; window.__muzik = b.duration; window.__parca = ad;
   }).catch(() => { if (parcaIstek === ad) parcaIstek = ''; });
 }
+// motor, lastik ve çarpma kayıtları (bkz. ses/KAYNAK.txt); açılamazsa üretilen sesler çalar
+const kayit = {};
+function kayitYukle() {
+  const al = (ad, f) => fetch('ses/' + ad + '.ogg').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => AC.decodeAudioData(b)).then(f).catch(() => { });
+  const dongu = (b, v, hedef) => { const s = AC.createBufferSource(), k = AC.createGain(); s.buffer = b; s.loop = true; k.gain.value = v; s.connect(k); k.connect(hedef); s.start(0, Math.random() * b.duration); return s; };
+  al('motor', b => { for (const e of eng) { e.m = dongu(b, 6, e.mf); e.sg.gain.value = 0.35; } });   // kayıt öne geçer, üretilen motor altında devir tonunu tutar
+  al('kayma', b => { for (const e of eng) { e.k = dongu(b, 1.2, e.ng); e.nf.disconnect(); } });
+  al('carpma', b => { kayit.carpma = b; });
+}
+function carpma(v) { const b = kayit.carpma; if (!b) return false; const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = b; s.playbackRate.value = 0.85 + Math.random() * 0.3; g.gain.value = v; s.connect(g); g.connect(sfxG); s.start(); return true; }
 function audioInit() {
   if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
   const K = window.AudioContext || window.webkitAudioContext; if (!K) return;
@@ -921,22 +931,23 @@ function audioInit() {
   parcaCal('ufuk');
   for (let p = 0; p < 2; p++) {
     const o1 = AC.createOscillator(), o2 = AC.createOscillator(), f = AC.createBiquadFilter(), g = AC.createGain(); o1.type = 'sawtooth'; o2.type = 'square'; f.type = 'lowpass'; f.Q.value = 3; g.gain.value = 0;
-    o1.connect(f); o2.connect(f); f.connect(g); g.connect(sfxG); o1.start(); o2.start();
+    const sg = AC.createGain(), mf = AC.createBiquadFilter(); mf.type = 'lowpass'; mf.connect(g); o1.connect(sg); o2.connect(sg); sg.connect(f); f.connect(g); g.connect(sfxG); o1.start(); o2.start();
     const n = AC.createBufferSource(); n.buffer = noiseBuf; n.loop = true; const nf = AC.createBiquadFilter(); nf.type = 'bandpass'; nf.frequency.value = 1700; nf.Q.value = 5; const ng = AC.createGain(); ng.gain.value = 0; n.connect(nf); nf.connect(ng); ng.connect(sfxG); n.start();
     const w = AC.createBufferSource(); w.buffer = noiseBuf; w.loop = true; const wf = AC.createBiquadFilter(); wf.type = 'lowpass'; wf.frequency.value = 500; const wgn = AC.createGain(); wgn.gain.value = 0; w.connect(wf); wf.connect(wgn); wgn.connect(sfxG); w.start(1, 0.7);
-    eng.push({ o1, o2, f, g, ng, wgn });
+    eng.push({ o1, o2, f, g, ng, wgn, sg, mf, nf });
   }
+  kayitYukle();
   startMusic();
 }
 function tone(freq, dur, type, vol, when, glide) { if (!AC) return; const t = AC.currentTime + (when || 0), o = AC.createOscillator(), g = AC.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t); if (glide) o.frequency.exponentialRampToValueAtTime(glide, t + dur); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol || 0.2, t + 0.01); g.gain.exponentialRampToValueAtTime(0.001, t + dur); o.connect(g); g.connect(sfxG); o.start(t); o.stop(t + dur + 0.05); }
-function thump(v) { if (!AC) return; const t = AC.currentTime, n = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); n.buffer = noiseBuf; f.type = 'lowpass'; f.frequency.value = 700; g.gain.setValueAtTime(Math.min(0.6, 0.1 + v * 0.03), t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.25); n.connect(f); f.connect(g); g.connect(sfxG); n.start(t, Math.random()); n.stop(t + 0.3); tone(90, 0.2, 'sine', Math.min(0.5, 0.1 + v * 0.03), 0, 45); }
+function thump(v) { if (!AC) return; carpma(Math.min(0.8, 0.12 + v * 0.05)); const t = AC.currentTime, n = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); n.buffer = noiseBuf; f.type = 'lowpass'; f.frequency.value = 700; g.gain.setValueAtTime(Math.min(0.6, 0.1 + v * 0.03), t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.25); n.connect(f); f.connect(g); g.connect(sfxG); n.start(t, Math.random()); n.stop(t + 0.3); tone(90, 0.2, 'sine', Math.min(0.5, 0.1 + v * 0.03), 0, 45); }
 function setEngine(p, car, on) {
   const e = eng[p]; if (!e) return; const t = AC.currentTime;
   if (!on || !car) { e.g.gain.setTargetAtTime(0, t, 0.08); e.ng.gain.setTargetAtTime(0, t, 0.05); e.wgn.gain.setTargetAtTime(0, t, 0.1); return; }
   const sp = Math.abs(car.vf), fr = sp / car.spec.vtop, gear = Math.min(4, Math.floor(fr * 5)), inG = fr * 5 - gear;
   const rpm = 0.25 + inG * 0.75 * (gear === 0 ? 1 : 0.85) + (gear ? 0.12 : 0), base = [52, 58, 64, 70, 76][gear];
   const fq = 40 + rpm * 110 + base * 0.3 + car.inp.t * 8;
-  e.o1.frequency.setTargetAtTime(fq, t, 0.03); e.o2.frequency.setTargetAtTime(fq * 0.5, t, 0.03); e.f.frequency.setTargetAtTime(300 + rpm * 1300 * (0.5 + car.inp.t * 0.5), t, 0.05);
+  e.o1.frequency.setTargetAtTime(fq, t, 0.03); e.o2.frequency.setTargetAtTime(fq * 0.5, t, 0.03); e.f.frequency.setTargetAtTime(300 + rpm * 1300 * (0.5 + car.inp.t * 0.5), t, 0.05); if (e.m) { e.m.playbackRate.setTargetAtTime(fq / 70, t, 0.03); e.mf.frequency.setTargetAtTime(700 + rpm * 2600 * (0.4 + car.inp.t * 0.6), t, 0.05); }
   e.g.gain.setTargetAtTime(0.05 + car.inp.t * 0.05 + rpm * 0.03, t, 0.05);
   const sl = Math.abs(car.slipR); e.ng.gain.setTargetAtTime(!car.surface && sp > 6 && sl > 0.14 ? Math.min(0.16, (sl - 0.14) * 0.5) : 0, t, 0.05);
   e.wgn.gain.setTargetAtTime(Math.min(0.12, sp * sp * 0.00004) + (car.surface ? 0.06 : 0), t, 0.1);
@@ -1366,7 +1377,7 @@ window.__start = (o) => { Object.assign(save, o || {}); startRace(); };
 window.__save = save;
 requestAnimationFrame(frame);
 // dil, ses seviyesi, paylaşma
-Ortak.kur({ kose: { right: '28px', top: '8px' }, adres: 'https://furkiozknn.github.io/kizil-viraj/', kaynak: ['Abstraction · FREE Music Loop Bundle · tallbeard.itch.io · CC0', 'NewC · Spacewave · newc-42.itch.io · CC0', 'Kenney · Car Kit · kenney-assets.itch.io · CC0', 'BOOM · Poly Forest · boomstudio.itch.io · CC0'], menude: () => state === 'menu' || state === 'pause', ust: () => state === 'pause' ? $('harita').getBoundingClientRect().bottom : 0,
+Ortak.kur({ kose: { right: '28px', top: '8px' }, adres: 'https://furkiozknn.github.io/kizil-viraj/', kaynak: ['Abstraction · FREE Music Loop Bundle · tallbeard.itch.io · CC0', 'NewC · Spacewave · newc-42.itch.io · CC0', 'Kenney · Car Kit · kenney-assets.itch.io · CC0', 'BOOM · Poly Forest · boomstudio.itch.io · CC0', 'NOX SOUND · Essentials Series · nox-sound-design.itch.io · CC0', 'Kenney, Landeplage · Starter Kit Racing · github.com/KenneyNL · CC0'], menude: () => state === 'menu' || state === 'pause', ust: () => state === 'pause' ? $('harita').getBoundingClientRect().bottom : 0,
   paylas: () => state !== 'result' || !race ? '' : mode === 'gunes' ? `Kızıl Viraj'da güneşin arkasından ${(race.gunes.mesafe / 1000).toFixed(2)} km gittim. Sen ne kadar gidersin?` : race.cars[0].laps.length ? `Kızıl Viraj'da ${race.tr.def.ad} pistini ${C.fmtTime(Math.min(...race.cars[0].laps))} sürede döndüm. Geçebilir misin?` : '' });
 </script>
 </body>

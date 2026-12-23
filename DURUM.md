@@ -1,4 +1,4 @@
-# Kızıl Viraj (15. Yarış) — durum (23 Ara 2026, v0.6.0)
+# Kızıl Viraj (15. Yarış) — durum (23 Ara 2026, v0.7.0)
 
 v0.2.1: araba modelleri `model/` (Kenney CC0; `modelCar`, `boyaliDoku`; yüklenmezse kutu arabalar) ve müzik `muzik/ufuk.ogg` (CC0; açılamazsa eski üretilen döngü).
 
@@ -82,3 +82,6 @@ Tek `index.html`, three.js 0.160 (`three/` klasörü). Kısa ve hızlı arcade y
 
 ## v0.6.0 (23.12.2026)
 - Yeni yol kenarları: katmanlı çamlar, meşeler, çalılar, kayalar ve ağaç gölgeleri. Bağ Yolu serviler ve zeytinlerle, Kanyon Geçidi kayalar ve kuru otlarla doldu.
+
+## v0.7.0 (23.12.2026)
+- Gerçek kayıt sesler: motor, lastik kayması ve çarpma. Motorun devri hıza ve gaza göre yükselir.

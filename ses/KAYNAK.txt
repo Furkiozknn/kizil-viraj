@@ -1,0 +1,4 @@
+motor.ogg: "Vehicle_Car_Engine_2000_RPM_Rear_Exterior", NOX SOUND, Essentials Series, CC0; kısaltıldı, döngü
+  https://nox-sound-design.itch.io/essentials-series-sfx-nox-sound
+kayma.ogg ("skid", Landeplage), carpma.ogg ("impact"): Kenney, Starter Kit Racing, sesler CC0; kısaltıldı
+  https://github.com/KenneyNL/Starter-Kit-Racing
