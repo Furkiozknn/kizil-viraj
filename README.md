@@ -68,6 +68,7 @@ Gerçek oyuncuyla, oyun koluyla ve telefonda denenmedi.
 - `v0.3.1`: itch.io tam ekran düğmesi sağ alttaki ses ve paylaş düğmelerini örtmüyor.
 - `v0.3.2`: telefonda dokunmatik anlatım ve yerleşim, İngilizce arayüzde kalan Türkçeler, ses düzeyi dengesi.
 - `v0.3.3`: dokunmatikte duraklat düğmesi. Android geri tuşu oyunu duraklatır, sayfadan çıkarmaz; duraklatınca dil ve ses düğmeleri skoru örtmez, menüde sürüm yazar.
+- `v0.4.0`: her pistin kendi synthwave parçası var, Güneşi Kovala'nın da. Menüdeki sürüm yazısına dokununca hazır varlıkların kaynakları açılır.
 
 ## Lisans
 
@@ -76,3 +77,5 @@ Kod MIT. Bkz. [LICENSE](LICENSE).
 Müzik: "Sketchbook 2024-09-22", Abstraction (Tallbeard Studios), [FREE Music Loop Bundle](https://tallbeard.itch.io/music-loop-bundle), CC0. Ayrıntı: `muzik/KAYNAK.txt`.
 
 Araba modelleri: Kenney, [Car Kit](https://kenney-assets.itch.io/car-kit), CC0. Ayrıntı: `model/KAYNAK.txt`.
+
+Pist müzikleri: NewC, [Spacewave](https://newc-42.itch.io/spacewave), CC0. Ayrıntı: `muzik/KAYNAK.txt`.

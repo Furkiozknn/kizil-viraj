@@ -1,3 +1,7 @@
 ufuk.ogg: "Sketchbook 2024-09-22", Abstraction (Tallbeard Studios)
 Paket: FREE Music Loop Bundle, https://tallbeard.itch.io/music-loop-bundle
 Lisans: CC0 (kamu malı)
+
+far-beyond.ogg, out-of-the-orbit.ogg, no-gravity.ogg: "Far Beyond", "Out Of The Orbit", "No Gravity", NewC
+Paket: Spacewave, https://newc-42.itch.io/spacewave
+Lisans: CC0 (kamu malı)

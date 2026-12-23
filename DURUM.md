@@ -1,4 +1,4 @@
-# Kızıl Viraj (15. Yarış) — durum (22 Ara 2026, v0.3.3)
+# Kızıl Viraj (15. Yarış) — durum (22 Ara 2026, v0.4.0)
 
 v0.2.1: araba modelleri `model/` (Kenney CC0; `modelCar`, `boyaliDoku`; yüklenmezse kutu arabalar) ve müzik `muzik/ufuk.ogg` (CC0; açılamazsa eski üretilen döngü).
 
@@ -56,3 +56,6 @@ Tek `index.html`, three.js 0.160 (CDN). Kısa ve hızlı arcade yarış: kay, ç
 
 ## v0.3.3 (23.12.2026)
 - Dokunmatikte duraklat düğmesi. Android geri tuşu oyunu duraklatır, sayfadan çıkarmaz; duraklatınca dil ve ses düğmeleri skoru örtmez, menüde sürüm yazar.
+
+## v0.4.0 (23.12.2026)
+- Her pistin kendi synthwave parçası var, Güneşi Kovala'nın da. Menüdeki sürüm yazısına dokununca hazır varlıkların kaynakları açılır.
