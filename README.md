@@ -23,12 +23,19 @@ race three AI cars or a friend in split screen, or keep the sun from setting in 
 Üç pist (Liman Turu, Bağ Yolu, Kanyon Geçidi) ve üç araç (Serçe, Kartal, Boğa). Pistler bir öncekinde
 bronz alınca, araçlar madalya puanıyla açılır.
 
+## Market
+
+Her yarış jeton kazandırır; güneş taşları Güneşi Kovala'da toplanır. İkisiyle motor ayarı, lastik, nitro, güneş merceği,
+boya, renkli duman, egzoz alevi ve alt ışık alınır. Ürünlerin seviye kilidi ve sınırı vardır. Yükseltmeler yalnız Yarış ve
+tek kişilik Güneşi Kovala'da çalışır, rekor turuna sayılmaz. Gerçek parayla satış yoktur.
+
 ## Kontroller
 
 | Eylem | 1. oyuncu | 2. oyuncu |
 |---|---|---|
 | Gaz, fren, direksiyon | W A S D (tek kişide oklar da olur) | Ok tuşları |
 | El freni (kayma) | Boşluk | Sağ Shift |
+| Nitro (marketten alındıysa) | N | |
 | Kamera | C | |
 | Yeniden başla | R | |
 | Müzik | M | |
@@ -48,7 +55,7 @@ Testler: `node test/core.test.mjs`
 
 ## Yapı
 
-- `index.html`: oyunun tamamı (çekirdek mantık ayrı bir betik bloğunda, görünüm ve ses ayrı)
+- `index.html`: oyunun tamamı; `market.js`: market kuralları ve ekranı (çekirdek mantık ayrı bir betik bloğunda, görünüm ve ses ayrı)
 - `test/`: çekirdek testleri, oyuncu profili benzetimi, tarayıcıda gerçek girdiyle oynatma araçları
 - `DURUM.md`: durum
 
@@ -76,6 +83,7 @@ Gerçek oyuncuyla, oyun koluyla ve telefonda denenmedi.
 - `v0.7.0`: gerçek kayıt sesler: motor, lastik kayması ve çarpma. Motorun devri hıza ve gaza göre yükselir.
 - `v0.8.0`: pist kenarları doldu: lastik duvarları, viraj okları, saman balyaları, bayraklar, tribünler ve çadırlar. Kanyonda kaktüsler, bağ yolunda kağnılar var.
 - `v0.8.1`: tablet ve telefonda daha akıcı: kare hızı düşerse çözünürlük kendiliğinden kademeli azalır.
+- `v0.9.0`: market aÃ§Ä±ldÄ±: yarÄ±ÅŸlardan jeton, GÃ¼neÅŸi Kovala'dan gÃ¼neÅŸ taÅŸÄ± kazan; motor, lastik, nitro, gÃ¼neÅŸ merceÄŸi, boya, renkli duman, egzoz alevi ve alt Ä±ÅŸÄ±k al. ÃœrÃ¼nlerin seviye kilidi ve sÄ±nÄ±rÄ± var.
 
 ## Lisans
 

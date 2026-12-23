@@ -109,5 +109,12 @@ for (let ti = 0; ti < 3; ti++) {
   for (let k = 0; k < 60 * 300 && !r.over; k++) { r.step(); for (const e of r.events) if (e.t === 'hit' && e.other !== undefined) carp++; }
   ok(r.order()[0].idx === 1 && carp <= 3, C.TRACKS[ti].id + ': geçişte ' + carp + ' çarpışma'); console.log(C.TRACKS[ti].id + ' geçiş çarpışması ' + carp);
 }
+// 12) Market: yükseltme aynı sürücüyü hızlandırır ama uçurmaz; nitro yarış başına bir kez; mercek güneşi uzatır
+{
+  const tur = guc => { const r = new C.Race({ track: 0, cars: [{ car: 0, ctl: 'ai', skill: 1, guc }], laps: 2, seed: 7 }); let k = 0; while (!r.over && k++ < 60 * 300) r.step(); return r.cars[0].laps[1]; };
+  const a = tur(), b = tur({ P: 1.12, mu: 1.09, itis: 1.45 }); ok(b < a && b > a * 0.88, 'yükseltme etkisi aralık dışı: ' + a + ' / ' + b); console.log(`yükseltme: ${a.toFixed(2)} -> ${b.toFixed(2)} sn`);
+  const r = new C.Race({ track: 0, cars: [{ car: 0, ctl: 'human', nitro: 1 }], gunes: true, gunesEk: 6 }); ok(r.gunes.sure === C.GUNES.bas + 6, 'güneş merceği'); ok(!r.nitroAc(0), 'nitro geri sayımda açıldı');
+  for (let k = 0; k < 200; k++) r.step([hum()]); ok(r.nitroAc(0) && r.cars[0].boost === 2.5 && !r.nitroAc(0), 'nitro bir kez çalışmalı');
+}
 console.log(`${fails === 0 ? 'TÜM TESTLER GEÇTİ' : fails + ' HATA'}  (${((Date.now() - t0) / 1000).toFixed(1)} sn)`);
 process.exitCode = fails ? 1 : 0;

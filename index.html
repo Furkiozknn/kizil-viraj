@@ -73,8 +73,9 @@
   .dok .hud .hiz { right:auto; left:50%; bottom:10px; transform:translateX(-50%); text-align:center; }   /* sağ alt GAZ tuşunun */
   .dok .hud .itis { margin:4px auto 0; }
   .dok #dokun.on ~ #tDur { display:flex; } #tDur { position:fixed; left:14px; top:84px; width:46px; height:46px; border-radius:50%; background:rgba(20,10,24,.45); border:2px solid rgba(255,244,230,.35); display:none; align-items:center; justify-content:center; gap:5px; z-index:4; touch-action:none; } #tDur i { width:5px; height:17px; border-radius:2px; background:rgba(255,244,230,.9); }
+  #dokun #tNit { display:none; } #dokun.nit #tNit { display:flex; border-color:var(--vurgu); color:var(--vurgu); }
   #dokun div { position:absolute; bottom:18px; width:86px; height:86px; border-radius:50%; background:rgba(255,244,230,.12); border:2px solid rgba(255,244,230,.25); display:flex; align-items:center; justify-content:center; font-size:26px; font-weight:800; pointer-events:auto; }
-  @media (max-width:424px) { #dokun { --d:min(86px, calc((100vw - 64px) / 4)); } #dokun div { width:var(--d); height:var(--d); } #dokun #tSol { left:16px !important; } #dokun #tSag { left:calc(24px + var(--d)) !important; } #dokun #tGaz { right:16px !important; } #dokun #tFren { right:calc(24px + var(--d)) !important; } #dokun #tEl { right:calc(20px + var(--d) / 2) !important; } .dok .hud .hiz { left:22%; bottom:calc(min(86px, (100vw - 64px) / 4) + 32px); } }   /* dar ekranda ok ile FREN çakışmasın */
+  @media (max-width:424px) { #dokun { --d:min(86px, calc((100vw - 64px) / 4)); } #dokun div { width:var(--d); height:var(--d); } #dokun #tSol { left:16px !important; } #dokun #tSag { left:calc(24px + var(--d)) !important; } #dokun #tGaz { right:16px !important; } #dokun #tFren { right:calc(24px + var(--d)) !important; } #dokun #tEl { right:calc(20px + var(--d) / 2) !important; } #dokun #tNit { right:calc(28px + var(--d) * 1.5) !important; } .dok .hud .hiz { left:22%; bottom:calc(min(86px, (100vw - 64px) / 4) + 32px); } }   /* dar ekranda ok ile FREN çakışmasın */
   @media (max-height:600px) { .kutu { padding:14px 18px; } h1 { font-size:34px; } .alt { margin:4px 0 8px; } h3 { margin:8px 0 6px; } .sec { padding:7px 10px; } .sec b { font-size:15px; } .btn { padding:10px 18px; font-size:16px; } .altsira { margin-top:10px; } .hud .hiz b { font-size:34px; } .hud .sira-no { font-size:28px; } #sayac { font-size:72px; } #harita { width:118px; height:118px; } }
   @media (max-height:600px) { .ekran { padding:8px 16px; } .kutu { max-height:100%; overflow:auto; padding:8px 18px; } h3 { margin:6px 0 4px; } .altsira { margin-top:8px; } #ipucu { margin-top:8px !important; } #araclar small { margin-top:2px !important; } }
   @media (max-height:430px) { .alt { display:none; } h1 { font-size:24px !important; } h3 { margin:5px 0 3px; font-size:10px; } .sec { padding:4px 8px; } .sec b { font-size:13px; } .sec small { font-size:10px; } #araclar .sec small:nth-of-type(n+2), #araclar .bar { display:none; } .btn { padding:7px 12px; font-size:13px; } .altsira { margin-top:6px; gap:6px; } #ipucu { margin-top:6px !important; font-size:11px; } #gunes { width:200px; top:10px; } #gunes b { font-size:15px; margin-top:6px; } }
@@ -90,7 +91,7 @@
 <div id="hud1" class="hud"><div class="sol"><span id="h1tur">TUR 1/3</span><b id="h1sure">0:00.00</b><span id="h1en">EN İYİ –</span></div><div class="sira-no" id="h1sira"></div><div class="fark" id="h1fark"></div><div class="kayma" id="h1kay"></div><div class="not" id="h1not"></div><div class="hiz"><b id="h1hiz">0</b><small>km/sa</small><div class="itis"><i id="h1itis"></i></div></div><div class="etiket" id="h1et"></div></div>
 <div id="gunes"><div class="yol"><i id="gBar"></i><u id="gTop"></u></div><b id="gYazi"></b></div>
 <div id="sayac"></div>
-<div id="dokun"><div id="tSol" style="left:18px">&lt;</div><div id="tSag" style="left:118px">&gt;</div><div id="tFren" style="right:118px;font-size:15px">FREN</div><div id="tGaz" style="right:18px;font-size:15px">GAZ</div><div id="tEl" style="right:68px;bottom:100px;font-size:15px">KAY</div></div>
+<div id="dokun"><div id="tSol" style="left:18px">&lt;</div><div id="tSag" style="left:118px">&gt;</div><div id="tFren" style="right:118px;font-size:15px">FREN</div><div id="tGaz" style="right:18px;font-size:15px">GAZ</div><div id="tEl" style="right:68px;bottom:100px;font-size:15px">KAY</div><div id="tNit" style="right:168px;bottom:100px;font-size:14px">NİTRO</div></div>
 <div id="tDur" title="Duraklat"><i></i><i></i></div>
 <div id="menu" class="ekran on"><div class="kutu">
   <h1>KIZIL VİRAJ</h1>
@@ -108,6 +109,7 @@
     <button class="btn" id="bBasla">BAŞLA</button>
     <button class="btn ikincil" id="bKisi">Tek kişi</button>
     <button class="btn ikincil" id="bZor">Rakipler: Orta</button>
+    <button class="btn ikincil" id="bMarket">Market</button>
     <button class="btn ikincil" id="hikaye">Hikâye</button>
     <button class="btn ikincil" id="bSes">Ses: Açık</button>
     <button class="btn ikincil" id="bMuz">Müzik: Açık</button>
@@ -123,12 +125,14 @@
   <h1 id="sBas" style="font-size:36px">BİTTİ</h1>
   <div class="alt" id="sAlt"></div>
   <table class="sonuc" id="sTab"></table>
-  <div class="altsira"><button class="btn" id="bTekrar">TEKRAR</button><button class="btn ikincil" id="bSonraki">Sonraki pist</button><button class="btn ikincil" id="bMenu2">Menü</button></div>
+  <div class="ipucu" id="sOdul" style="margin-top:10px;font-size:14px;color:var(--vurgu)"></div>
+  <div class="altsira"><button class="btn" id="bTekrar">TEKRAR</button><button class="btn ikincil" id="bSonraki">Sonraki pist</button><button class="btn ikincil" id="bMarket2">Market</button><button class="btn ikincil" id="bMenu2">Menü</button></div>
   <div class="ipucu" style="margin-top:10px"><kbd>R</kbd> tekrar · <kbd>Esc</kbd> menü</div>
 </div></div>
-<script src="ceviri.js?v=0.8.1"></script>
-<script src="ortak.js?v=0.8.1"></script>
-<script src="sahne.js?v=0.8.1"></script>
+<script src="ceviri.js?v=0.9.0"></script>
+<script src="ortak.js?v=0.9.0"></script>
+<script src="sahne.js?v=0.9.0"></script>
+<script src="market.js?v=0.9.0"></script>
 <script id="core">
 // ÇEKİRDEK: DOM yok. Pist, araç fiziği, tur sayımı, yapay zekâ, hayalet. Sabit adım (1/60 sn), belirlenimci.
 (function () {
@@ -247,7 +251,7 @@ function trackSelfCheck(tr) {
 
 // ---- Araç ----
 function Car(spec, idx) {
-  this.spec = spec; this.idx = idx;
+  this.spec = spec; this.idx = idx; this.guc = { P: 1, mu: 1, itis: 1 }; this.nitro = 0;   // guc: market yükseltmeleri (yalnız Yarış ve tek kişilik Güneşi Kovala)
   this.x = 0; this.z = 0; this.h = 0; this.vf = 0; this.vl = 0; this.r = 0; this.st = 0;
   this.inp = { t: 0, b: 0, s: 0, h: 0 }; this.dm = false; this.slipR = 0; this.slipF = 0; this.surface = 0; this.hitT = 0;
   this.li = -1; this.s = 0; this.d = 0; this.prog = 0; this.lap = 0; this.lapT0 = 0; this.laps = []; this.done = false; this.finishT = 0;
@@ -270,7 +274,7 @@ Car.prototype.physics = function (dt, surfMu) {
   const vfs = Math.max(Math.abs(this.vf), 4) * Math.sign(this.vf || 1);
   let af = Math.atan2(this.vl + a * this.r, Math.abs(vfs)) - delta * Math.sign(vfs);
   let ar = Math.atan2(this.vl - b * this.r, Math.abs(vfs));
-  const mu = c.mu * surfMu;
+  const mu = c.mu * this.guc.mu * surfMu;
   if (inp.h && sp > 9) this.dm = true; else if (this.dm && (Math.abs(this.slipR) < 0.07 || sp < 6)) this.dm = false;
   let muR = mu * (inp.h ? 0.42 : this.dm ? 1.0 : 1.12);
   // gazla arka tutuşu biraz azalır (güç kaydırması) — ağır araçta daha çok
@@ -280,7 +284,7 @@ Car.prototype.physics = function (dt, surfMu) {
   // boyuna kuvvet
   let Fx = 0;
   const v = this.vf;
-  if (inp.t > 0) { const Fe = Math.min(c.F, c.P / Math.max(Math.abs(v), 1)) * (this.boost > 0 ? 1.35 : 1); Fx += inp.t * Fe * (v < -0.5 ? 2.2 : 1); }
+  if (inp.t > 0) { const Fe = Math.min(c.F, c.P * this.guc.P / Math.max(Math.abs(v), 1)) * (this.boost > 0 ? 1.35 : 1); Fx += inp.t * Fe * (v < -0.5 ? 2.2 : 1); }
   if (inp.b > 0) { if (v > 0.8) Fx -= inp.b * m * G * 1.05 * Math.min(1, mu); else Fx -= inp.b * Math.min(c.F * 0.5, m * 4) * (v > -9 ? 1 : 0); }
   if (inp.h && v > 0.5) Fx -= m * G * 0.35;
   const cd = c.P / (c.vtop * c.vtop * c.vtop);
@@ -309,7 +313,7 @@ Car.prototype.physics = function (dt, surfMu) {
 function Race(opts) {
   this.opts = opts; this.tr = TRACK_CACHE(opts.track); this.laps = opts.laps || LAPS;
   this.rng = mulberry32(opts.seed || 1); this.t = -3; this.steps = 0; this.events = []; this.finished = 0; this.over = false;
-  this.cars = opts.cars.map((o, i) => { const c = new Car(CARS[o.car], i); c.ctl = o.ctl; c.skill = o.skill || 1; c.aiSeed = this.rng(); return c; });
+  this.cars = opts.cars.map((o, i) => { const c = new Car(CARS[o.car], i); c.ctl = o.ctl; c.skill = o.skill || 1; if (o.guc) c.guc = o.guc; c.nitro = o.nitro || 0; c.aiSeed = this.rng(); return c; });
   const tr = this.tr, n = this.cars.length;
   // ızgara: başlangıç çizgisinin arkasında ikili sıra
   this.cars.forEach((c, i) => {
@@ -324,10 +328,12 @@ function Race(opts) {
 // ---- Güneşi Kovala: tek ortak süre var, güneş. Kapılar, güneş taşları ve temiz kaymalar güneşi yükseltir; kapı ödülü giderek azalır.
 const GUNES = { bas: 28, azami: 45, pay: 1.45, azalma: 0.045, enAz: 0.25, tas: 1.6, kayma: 0.6, kaymaTavan: 2.5, carpma: 1.5 };
 Race.prototype.gunesKur = function () {
-  const g = { sure: GUNES.bas, kapi: 1, tas: 0, kaymaSn: 0, taslar: [], mesafe: 0, uyari: 99 };
+  const g = { sure: Math.min(GUNES.azami, GUNES.bas + (this.opts.gunesEk || 0)), kapi: 1, tas: 0, kaymaSn: 0, taslar: [], mesafe: 0, uyari: 99 };
   for (let q = 0; q < 4; q++) for (let k = 0; k < 2; k++) g.taslar.push(this.tasKoy({}, q, k));
   return g;
 };
+// nitro: yarış başına bir kez, 2,5 sn itiş
+Race.prototype.nitroAc = function (i) { const c = this.cars[i]; if (!c || c.nitro < 1 || c.done || this.over || this.t < 0) return false; c.nitro--; c.boost = Math.max(c.boost, 2.5); this.ev({ t: 'nitro', car: i }); return true; };
 // taş, çeyreğin bir yarısına ve yarış çizgisinin karşı yanına konur: almak çizgiden ödün ister
 Race.prototype.tasKoy = function (t, q, k) {
   const tr = this.tr, i = Math.floor(((q + (k + 0.25 + this.rng() * 0.6) / 2) / 4) * tr.N) % tr.N, o = tr.line.o[i];
@@ -479,7 +485,7 @@ Race.prototype.post = function (c, started) {
     if (c.driftGap > 0.35 || c.surface) {
       if (c.driftT > 0.6 && !c.surface) {
         const pts = Math.round(c.drift); c.score += pts; c.bestDrift = Math.max(c.bestDrift, pts);
-        const b = Math.min(1.6, 0.35 + c.driftT * 0.35); c.boost = Math.max(c.boost, b);
+        const b = Math.min(1.6, 0.35 + c.driftT * 0.35) * c.guc.itis; c.boost = Math.max(c.boost, b);
         this.ev({ t: 'drift', car: c.idx, pts, dur: c.driftT, boost: b });
       }
       c.drift = 0; c.driftT = 0; c.driftGap = 0;
@@ -944,6 +950,7 @@ function stepParts(dt) {
   pGeo.attributes.position.needsUpdate = true; pGeo.attributes.c.needsUpdate = true; pGeo.attributes.s.needsUpdate = true;
 }
 const COL = { duman: new THREE.Color(0xe9d6e4), toz: [new THREE.Color(0xc9b48a), new THREE.Color(0xc2a46e), new THREE.Color(0xd68a5a)], kivilcim: new THREE.Color(0xffc46b), alev: new THREE.Color(0xff7a3c) };
+const COL0 = { duman: COL.duman, alev: COL.alev, alev2: COL.kivilcim }, OYUNCU = { duman: COL0.duman, alev: COL0.alev, alev2: COL0.alev2 };   // oyuncunun takılı duman ve alev rengi
 
 // ---------- ses ----------
 let AC = null, master = null, sfxG = null, musG = null, noiseBuf = null; const eng = [];
@@ -1027,6 +1034,7 @@ addEventListener('keydown', e => {
   if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault();
   if (e.code === 'Escape') { if (state === 'race') pause(true); else if (state === 'pause') pause(false); else if (state === 'result') toMenu(); }
   if (e.code === 'KeyR' && (state === 'race' || state === 'pause' || state === 'result')) startRace();
+  if (e.code === 'KeyN' && state === 'race') nitro();
   if (e.code === 'KeyC' && state === 'race') { save.cam = (save.cam + 1) % 2; persist(); }
   if (e.code === 'KeyM') { save.muzik = !save.muzik; applyAudio(); refreshMenu(); }
   if (e.code === 'Enter' && state === 'menu') basla();
@@ -1049,9 +1057,10 @@ function inputFor(p, n) {
 // dokunmatik
 if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
   const bind = (id, k) => { const el = $(id); el.addEventListener('pointerdown', e => { touch[k] = true; audioInit(); e.preventDefault(); }); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(ev, () => { touch[k] = false; }); };
-  bind('tSol', 'sol'); bind('tSag', 'sag'); bind('tGaz', 'gaz'); bind('tFren', 'fren'); bind('tEl', 'el'); window.__touch = true;
+  bind('tSol', 'sol'); bind('tSag', 'sag'); bind('tGaz', 'gaz'); bind('tFren', 'fren'); bind('tEl', 'el'); $('tNit').addEventListener('pointerdown', e => { e.preventDefault(); nitro(); }); window.__touch = true;
 }
 
+function nitro() { if (state !== 'race' || !race || !race.nitroAc(0)) return; if (!BOT) Market.kullan('nitro'); $('dokun').classList.remove('nit'); hudEls[0].et.textContent = ''; note(0, 'NİTRO!', 'var(--vurgu)', 1); tone(220, 0.7, 'sawtooth', 0.1, 0, 880); }
 $('tDur').addEventListener('pointerdown', e => { e.preventDefault(); pause(true); });
 // ---------- oyun durumu ----------
 let state = 'menu', race = null, cars3 = [], ghost = null, ghostMesh = null, players = 1, camS = [], shake = [0, 0], mode = 'sure', lastTick = 0, acc = 0;
@@ -1065,24 +1074,27 @@ function loadGhost(ti) {
 function startRace() {
   audioInit();
   const ti = save.pist, ci = save.arac; mode = save.kip; parcaCal(mode === 'gunes' ? 'no-gravity' : ['far-beyond', 'out-of-the-orbit', 'ufuk'][ti % 3]); players = mode === 'iki' || (mode === 'gunes' && save.gunesKisi === 2) ? 2 : 1;
-  const list = [{ car: ci, ctl: 'human' }];
+  const guclu = players === 1 && (mode === 'yaris' || mode === 'gunes'), list = [{ car: ci, ctl: 'human' }];
+  if (guclu) { const n = Market.sahip; if (n('motor') || n('lastik') || n('itis')) list[0].guc = { P: 1 + 0.04 * n('motor'), mu: 1 + 0.03 * n('lastik'), itis: 1 + 0.15 * n('itis') }; if (Market.hazir('nitro')) list[0].nitro = 1; }
+  const mercek = guclu && mode === 'gunes' && !BOT && Market.kullan('mercek') ? 6 : 0;
   if (players === 2) list.push({ car: ci === 2 ? 1 : Math.min(2, ci + 1) <= 2 && carOpen(Math.min(2, ci + 1)) ? Math.min(2, ci + 1) : ci, ctl: 'human' });
   const skills = C.SKILLS[save.zor];
   if (mode === 'yaris') for (let k = 0; k < 3; k++) list.push({ car: [1, 0, 2][k], ctl: 'ai', skill: skills[k] });
   if (mode === 'iki') for (let k = 0; k < 2; k++) list.push({ car: [1, 2][k], ctl: 'ai', skill: skills[k] });
-  race = new C.Race({ track: ti, cars: list, laps: 3, gunes: mode === 'gunes', seed: (Date.now() & 0xffff) || 1 });
+  race = new C.Race({ track: ti, cars: list, laps: 3, gunes: mode === 'gunes', gunesEk: mercek, seed: (Date.now() & 0xffff) || 1 });
   if (!world || world.tr !== race.tr) buildWorld(ti);
-  for (const m of cars3) scene.remove(m.g); cars3 = race.cars.map((c, i) => { const m = makeCar(C.CARS.indexOf(c.spec), PAL.araba[i], false); if (mode === 'gunes') m.g.add(new THREE.Mesh(farGeo, farMat)); scene.add(m.g); return m; });
+  for (const m of cars3) scene.remove(m.g); cars3 = race.cars.map((c, i) => { const m = makeCar(C.CARS.indexOf(c.spec), i ? PAL.araba[i] : boyaRengi(), false); if (i === 0) altIsik(m); if (mode === 'gunes') m.g.add(new THREE.Mesh(farGeo, farMat)); scene.add(m.g); return m; });
   gunIsigi(1); world.gates.visible = tasGrup.visible = mode === 'gunes'; $('gunes').style.display = mode === 'gunes' ? 'block' : 'none';
   if (ghostMesh) { scene.remove(ghostMesh.g); ghostMesh = null; }
   ghost = mode === 'sure' ? loadGhost(ti) : null;
   if (ghost) { ghostMesh = makeCar(ghost.car, 0, true); scene.add(ghostMesh.g); ghostMesh.g.visible = false; }
   clearSkids(); pL.fill(0);
   camS = race.cars.slice(0, players).map(c => ({ x: c.x - Math.cos(c.h) * 9, y: 4, z: c.z - Math.sin(c.h) * 9, yaw: c.h, fov: 64 }));
-  for (let p = 0; p < 2; p++) { hudEls[p].root.classList.toggle('on', p < players); hudEls[p].et.textContent = players > 1 ? (p === 0 ? 'OYUNCU 1 · WASD + BOŞLUK' : 'OYUNCU 2 · OKLAR + SAĞ SHIFT') : ''; hudEls[p].fark.textContent = ''; hudEls[p].kay.classList.remove('on'); hudEls[p].not.classList.remove('on'); }
+  for (let p = 0; p < 2; p++) { hudEls[p].root.classList.toggle('on', p < players); hudEls[p].et.textContent = players > 1 ? (p === 0 ? 'OYUNCU 1 · WASD + BOŞLUK' : 'OYUNCU 2 · OKLAR + SAĞ SHIFT') : list[0].nitro && !Ortak.dok ? 'N · NİTRO HAZIR' : ''; hudEls[p].fark.textContent = ''; hudEls[p].kay.classList.remove('on'); hudEls[p].not.classList.remove('on'); }
   layoutHud();
   steerS[0] = steerS[1] = 0;
   $('harita').style.display = 'block'; $('dokun').classList.toggle('on', !!window.__touch && players === 1);
+  $('dokun').classList.toggle('nit', !!list[0].nitro); if (mercek) setTimeout(() => note(0, 'GÜNEŞ MERCEĞİ  +6 sn güneş', 'var(--turuncu)', 2), 60);
   show(null); state = 'race'; acc = 0; lastTick = performance.now();
   window.__race = race;
 }
@@ -1121,7 +1133,8 @@ function onEvents() {
     if (e.t === 'lap') {
       const c = race.cars[p]; let txt = 'TUR ' + e.lap + '  ' + C.fmtTime(e.time), col;
       const key = race.tr.def.id + ':' + c.spec.id, prev = save.best[key];
-      if (!prev || e.time < prev) { save.best[key] = e.time; persist(); if (prev) { txt = 'REKOR! ' + C.fmtTime(e.time); col = 'var(--vurgu)'; } }
+      if (c.guc.P > 1 || c.guc.mu > 1 || c.guc.itis > 1 || race.opts.cars[p].nitro) { if (e.best) col = 'var(--yesil)'; }   // market yükseltmesiyle dönülen tur rekora yazılmaz
+      else if (!prev || e.time < prev) { save.best[key] = e.time; persist(); if (prev) { txt = 'REKOR! ' + C.fmtTime(e.time); col = 'var(--vurgu)'; } }
       else if (e.best) col = 'var(--yesil)';
       if (e.lap < race.laps) { note(p, txt, col); tone(e.best ? 784 : 587, 0.25, 'triangle', 0.14); if (e.lap === race.laps - 1) setTimeout(() => note(p, 'SON TUR', 'var(--turuncu)', 1.4), 1700); }
       if (p === 0 && players === 1 && !BOT && e.lap === race.laps - 1) ortaSahne = () => { if (Sahne.ilk('kizil-viraj', 'sontur')) sonTurSahnesi(); };
@@ -1134,6 +1147,11 @@ function onEvents() {
   }
   if (race.over && state === 'race' && !race._shown) { race._shown = true; setTimeout(kapanis, 1800); }
 }
+// yarış sonu kazancı: jeton seviyeyi de yükseltir, güneş taşı yalnız Güneşi Kovala'da toplanır
+function odulVer(jeton, tas) {
+  if (BOT) return; jeton = Math.round(jeton); const sv = Market.seviye(); save.jeton += jeton; save.kazanc += jeton; save.tas += tas; persist();
+  $('sOdul').textContent = '+' + jeton + ' jeton' + (tas ? ' · +' + tas + ' güneş taşı' : '') + (Market.seviye() > sv ? ' · Sürücü seviyesi ' + Market.seviye() + ' oldun' : '');
+}
 function showResult() {
   if (state !== 'race' || !race) return;
   state = 'result'; setEngine(0, null, false); setEngine(1, null, false);
@@ -1144,7 +1162,7 @@ function showResult() {
     const km = v => (v / 1000).toFixed(2).replace('.', ',') + ' km', satir = (a, b) => '<tr><td>' + a + '</td><td style="text-align:right"><b>' + b + '</b></td></tr>';
     $('sBas').textContent = km(m); $('sAlt').textContent = (eski && m > eski ? 'YENİ REKOR (eskisi ' + km(eski) + ') · ' : '') + 'Unvan: ' + u.ad + (u.sonraki ? ' · sıradaki ' + u.sonraki[1] + ' için ' + km(u.sonraki[0]) : '');
     $('sTab').innerHTML = satir('Güneşin arkasından', C.fmtTime(race.t)) + satir('Geçilen kapı', g.kapi - 1) + satir('Güneş taşı', g.tas) + satir('Kaymayla kazanılan güneş', g.kaymaSn.toFixed(1).replace('.', ',') + ' sn') + satir(players === 2 ? 'İki kişilik rekor' : 'Bu pistte rekorun', km(Math.max(m, eski)));
-    $('bSonraki').style.display = 'none'; show('sonuc'); return 0;
+  odulVer(Math.min(150, 8 + m / 80), players === 1 ? g.tas : Math.ceil(g.tas / 2)); $('bSonraki').style.display = 'none'; show('sonuc'); return 0;
   }
   let medal = 0, alt = '';
   const best = Math.min(...me.laps);
@@ -1164,6 +1182,7 @@ function showResult() {
   $('sAlt').textContent = alt + (unlock.length ? ' · ' + unlock.join(', ') : '') + (medal === 0 && mode === 'sure' ? ' · İpucu: virajdan önce fren, çıkışta gaz; kısa kaymalar itiş verir.' : '');
   const rows = race.order().map((c, k) => { const nm = c.idx < players ? (players > 1 ? 'Oyuncu ' + (c.idx + 1) : 'Sen') : AI_AD[(c.idx - players) % 3]; return `<tr class="${c.idx < players ? 'ben' : ''}"><td>${k + 1}.</td><td>${nm} <small style="color:var(--ikinci)">${c.spec.ad}</small></td><td>${c.done ? C.fmtTime(c.finishT) : 'tur ' + (c.lap + 1)}</td><td>en iyi ${C.fmtTime(c.laps.length ? Math.min(...c.laps) : null)}</td><td>kayma ${c.score}</td></tr>`; });
   $('sTab').innerHTML = rows.join('');
+  odulVer((mode === 'yaris' ? [60, 40, 28, 18][me.place - 1] * (1 + 0.25 * save.zor) : mode === 'sure' ? 18 + medal * 9 : 25) + Math.min(25, me.score / 60), 0);
   $('bSonraki').style.display = ti < 2 && trackOpen(ti + 1) ? '' : 'none';
   show('sonuc'); return medal;
 }
@@ -1182,8 +1201,8 @@ function updateCars(alpha, dt) {
     if (marking && m.last) { const a = Math.min(1, 0.4 + sl); addSkid(m.last[0], m.last[1], rl[0], rl[1], a); addSkid(m.last[2], m.last[3], rr[0], rr[1], a); }
     m.last = marking ? [rl[0], rl[1], rr[0], rr[1]] : null;
     if (c.surface && sp > 4) { if (Math.random() < Math.min(0.6, sp / 40)) { const col = COL.toz[world.tr.def.tema]; for (const w of [rl, rr]) emit(w[0], 0.4, w[1], -ch * sp * 0.2 + (Math.random() - 0.5) * 2, 1 + Math.random() * 1.5, -sh * sp * 0.2 + (Math.random() - 0.5) * 2, 1.3 + Math.random() * 0.6, 0.8, col, 0.38, 1.3); } }
-    else if (sp > 8 && sl > 0.22) { if (Math.random() < 0.7) for (const w of [rl, rr]) emit(w[0], 0.35, w[1], (Math.random() - 0.5) * 1.5, 0.8 + Math.random(), (Math.random() - 0.5) * 1.5, 1.0 + Math.random() * 0.5, 0.8, COL.duman, 0.34, 1.8); }
-    if (c.boost > 0 && Math.random() < 0.8) { const ex = c.x - ch * m.dims.L * 0.52, ez = c.z - sh * m.dims.L * 0.52; emit(ex, 0.5, ez, -ch * 6 + (Math.random() - 0.5), 0.4, -sh * 6 + (Math.random() - 0.5), 0.18, 0.5, Math.random() < 0.5 ? COL.alev : COL.kivilcim, 0.9, -1.5); }
+    else if (sp > 8 && sl > 0.22) { if (Math.random() < 0.7) for (const w of [rl, rr]) emit(w[0], 0.35, w[1], (Math.random() - 0.5) * 1.5, 0.8 + Math.random(), (Math.random() - 0.5) * 1.5, 1.0 + Math.random() * 0.5, 0.8, i === 0 ? OYUNCU.duman : COL.duman, 0.34, 1.8); }
+    if (c.boost > 0 && Math.random() < 0.8) { const ex = c.x - ch * m.dims.L * 0.52, ez = c.z - sh * m.dims.L * 0.52; emit(ex, 0.5, ez, -ch * 6 + (Math.random() - 0.5), 0.4, -sh * 6 + (Math.random() - 0.5), 0.18, 0.5, Math.random() < 0.5 ? (i === 0 ? OYUNCU.alev : COL.alev) : i === 0 ? OYUNCU.alev2 : COL.kivilcim, 0.9, -1.5); }
   });
   if (ghost && ghostMesh) { const c = race.cars[0]; const gp = race.t >= 0 && !c.done ? C.ghostAt(ghost.pts, race.t - c.lapT0) : null; ghostMesh.g.visible = !!gp; if (gp) { ghostMesh.g.position.set(gp[0], 0, gp[1]); ghostMesh.g.rotation.y = -gp[2]; } }
 }
@@ -1236,7 +1255,7 @@ function renderMap() {
   x.fillStyle = '#1e1632'; x.fillRect(tr.x[0] * sc + ox - 3, tr.z[0] * sc + oz - 3, 6, 6);
   if (race.gunes) { x.fillStyle = '#ffd166'; for (const t of race.gunes.taslar) if (t.var) { x.beginPath(); x.arc(t.x * sc + ox, t.z * sc + oz, 4, 0, 7); x.fill(); } const k = Math.floor(race.gunes.kapi % 4 * tr.N / 4); x.strokeStyle = '#ffd166'; x.lineWidth = 4; x.beginPath(); x.arc(tr.x[k] * sc + ox, tr.z[k] * sc + oz, 11, 0, 7); x.stroke(); }
   if (ghost && ghostMesh && ghostMesh.g.visible) { x.fillStyle = 'rgba(191,232,255,.9)'; x.beginPath(); x.arc(ghostMesh.g.position.x * sc + ox, ghostMesh.g.position.z * sc + oz, 6, 0, 7); x.fill(); }
-  for (let i = race.cars.length - 1; i >= 0; i--) { const c = race.cars[i]; x.fillStyle = '#' + PAL.araba[i].toString(16).padStart(6, '0'); x.strokeStyle = '#1e1632'; x.lineWidth = 3; x.beginPath(); x.arc(c.x * sc + ox, c.z * sc + oz, i < players ? 9 : 7, 0, 7); x.fill(); x.stroke(); }
+  for (let i = race.cars.length - 1; i >= 0; i--) { const c = race.cars[i]; x.fillStyle = '#' + (i ? PAL.araba[i] : boyaRengi()).toString(16).padStart(6, '0'); x.strokeStyle = '#1e1632'; x.lineWidth = 3; x.beginPath(); x.arc(c.x * sc + ox, c.z * sc + oz, i < players ? 9 : 7, 0, 7); x.fill(); x.stroke(); }
 }
 let fpsN = 0, fpsT = performance.now(), fps = 60, fpsMin = 999, lowN = 0;
 window.__stats = { fps: 60 };
@@ -1301,7 +1320,7 @@ const sil = () => { for (const m of cars3) scene.remove(m.g); if (ghostMesh) sce
 function kur(liste) {
   sil(); pL.fill(0); clearSkids(); sBir = sSn = 0; race = new C.Race({ track: C.TRACKS.indexOf(world.tr.def), cars: liste.map(q => ({ car: q[0], ctl: q[5] || 'ai', skill: 0.85 })), laps: 99, seed: 3 }); race.steps = 600;
   race.cars.forEach((c, i) => { const [, , s, d, v] = liste[i], p = nokta(s, d); c.x = p.x; c.z = p.z; c.h = p.h; c.vf = v; const l = C.locate(race.tr, c.x, c.z, -1); c.li = l.i; c.s = c.prog = l.s; c.d = l.d; });
-  cars3 = liste.map(q => { const m = makeCar(q[0], PAL.araba[q[1]], false); m.g.add(new THREE.Mesh(farGeo, farMat)); scene.add(m.g); return m; });
+  cars3 = liste.map(q => { const m = makeCar(q[0], q[1] ? PAL.araba[q[1]] : boyaRengi(), false); if (!q[1]) altIsik(m); m.g.add(new THREE.Mesh(farGeo, farMat)); scene.add(m.g); return m; });
 }
 function sur(dt, girdi) {
   sBir = Math.min(sBir + dt, 0.1); while (sBir >= DT) { sBir -= DT; sSn += DT; race.step(girdi ? [girdi(race.cars[0], sSn)] : null); for (const c of race.cars) c.slowT = 0; }
@@ -1392,6 +1411,43 @@ function kapanisSahnesi(tur, ek) {
 }
 window.__sahne = { giris: () => girisSahnesi(toMenu), orta: g => (g ? geceSahnesi() : sonTurSahnesi()), son: (t, e) => kapanisSahnesi(t || 'madalya', e) };
 
+// ---------- market ----------
+if (save.jeton === undefined) { const m = medalPts() * 40 + Math.min(200, Math.round(C.TRACKS.reduce((t, x) => t + (save.gunes[x.id] || 0), 0) / 100)); save.jeton = save.kazanc = m; save.tas = 0; }   // eski oyuncu, kazandığı madalyaların jetonuyla başlar
+save.market = Market.kayit(save.market);
+const boyaRengi = () => { const b = Market.takili('boya'); return b ? b.boya : PAL.araba[0]; };
+const isikGeo = new THREE.PlaneGeometry(1, 1); isikGeo.rotateX(-Math.PI / 2);
+const isikMat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+{ const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d'), gr = x.createRadialGradient(32, 32, 6, 32, 32, 32); gr.addColorStop(0, 'rgba(90,240,255,.95)'); gr.addColorStop(0.6, 'rgba(60,200,255,.55)'); gr.addColorStop(1, 'rgba(40,150,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); isikMat.map = new THREE.CanvasTexture(cv); }
+function altIsik(m) { if (!Market.takili('neon')) return; const q = new THREE.Mesh(isikGeo, isikMat); q.scale.set(m.dims.L * 1.7, 1, m.dims.W * 2.4); q.position.y = 0.1; m.g.add(q); }
+function takiUygula() { const d = Market.takili('duman'), a = Market.takili('alev'); OYUNCU.duman = d ? new THREE.Color(d.ton) : COL0.duman; OYUNCU.alev = a ? new THREE.Color(a.ton) : COL0.alev; OYUNCU.alev2 = a ? new THREE.Color(a.ton2) : COL0.alev2; }
+Market.kur({
+  adim: 50, seviyeAd: ['Sürücü seviyesi', 'Driver level'], paralar: [{ id: 'jeton', ad: ['jeton', 'tokens'], renk: '#ffd166' }, { id: 'tas', ad: ['güneş taşı', 'sun stones'], renk: '#f08a5d' }],
+  renk: { perde: 'rgba(20,12,34,.72)', zemin: '#241a3a', kart: 'rgba(255,244,230,.06)', cizgi: 'rgba(255,244,230,.16)', metin: '#fff4e6', vurgu: '#ffd166', vurguYazi: '#2b1d12', uyari: '#ffb08a' },
+  gruplar: [{ id: 'standart', ad: ['Garaj', 'Garage'], not: ['Araç yükseltmeleri Zamana karşı ve İki kişi kiplerinde kapalıdır; rekor turuna sayılmaz.', 'Car upgrades are off in Time Trial and Two Players, and never count towards lap records.'] }, { id: 'ozel', ad: ['Gün batımına özel', 'Sunset specials'] }, { id: 'boya', ad: ['Boya', 'Paint'] }],
+  nasil: ['Jeton her yarışın sonunda gelir: sıralama, madalya ve kayma arttırır. Güneş taşı Güneşi Kovala\'da toplanır. Kazandığın her jeton sürücü seviyeni de yükseltir.', 'You earn tokens after every race: place, medals and drifting raise them. Sun stones are collected in Chase the Sun. Every token you earn also raises your driver level.'],
+  urunler: [
+    { id: 'motor', grup: 'standart', tur: 'kademe', ikon: 'motor', ad: ['Motor ayarı', 'Engine tune'], acik: ['Her kademe çekişi %4 artırır.', 'Each tier adds 4% power.'], fiyat: [{ jeton: 80 }, { jeton: 200 }, { jeton: 420 }], sv: [2, 4, 7] },
+    { id: 'lastik', grup: 'standart', tur: 'kademe', ikon: 'lastik', ad: ['Yarış lastiği', 'Race tyres'], acik: ['Her kademe tutuşu %3 artırır.', 'Each tier adds 3% grip.'], fiyat: [{ jeton: 80 }, { jeton: 200 }, { jeton: 420 }], sv: [2, 5, 8] },
+    { id: 'nitro', grup: 'standart', tur: 'stok', max: 3, ikon: 'tup', ad: ['Nitro tüpü', 'Nitro bottle'], acik: ['N tuşu ya da NİTRO düğmesi 2,5 saniye itiş verir. Yarış başına bir tane.', 'Press N or the NITRO button for a 2.5 second boost. One per race.'], fiyat: [{ jeton: 35 }], sv: [1] },
+    { id: 'itis', grup: 'ozel', tur: 'kademe', ikon: 'simsek', ad: ['Kayma ustalığı', 'Drift mastery'], acik: ['Kaymadan kazandığın itiş her kademede %15 uzar.', 'Boost earned from drifting lasts 15% longer per tier.'], fiyat: [{ jeton: 100 }, { jeton: 180, tas: 10 }, { jeton: 300, tas: 25 }], sv: [3, 5, 8] },
+    { id: 'mercek', grup: 'ozel', tur: 'stok', max: 3, ikon: 'gunes', ad: ['Güneş merceği', 'Sun lens'], acik: ['Güneşi Kovala\'ya 6 saniye fazla güneşle başlarsın. Koşu başına bir tane.', 'Start Chase the Sun with 6 extra seconds of sun. One per run.'], fiyat: [{ tas: 6 }], sv: [2] },
+    { id: 'dumanPembe', grup: 'ozel', yer: 'duman', renk: 'radial-gradient(circle,#ffd3e6,#ff7fb2)', ton: 0xff8fbd, ad: ['Pembe duman', 'Pink smoke'], acik: ['Kayarken lastiklerinden pembe duman çıkar.', 'Your tyres leave pink smoke when you drift.'], fiyat: [{ jeton: 90 }], sv: [2] },
+    { id: 'dumanDeniz', grup: 'ozel', yer: 'duman', renk: 'radial-gradient(circle,#d2fff6,#2ec4b6)', ton: 0x4fe0d0, ad: ['Turkuaz duman', 'Teal smoke'], acik: ['Kayarken lastiklerinden turkuaz duman çıkar.', 'Your tyres leave teal smoke when you drift.'], fiyat: [{ jeton: 90, tas: 6 }], sv: [4] },
+    { id: 'alevMavi', grup: 'ozel', yer: 'alev', renk: 'radial-gradient(circle,#e6fbff,#3d8bff)', ton: 0x3d8bff, ton2: 0xbfeaff, ad: ['Mavi egzoz alevi', 'Blue exhaust flame'], acik: ['İtiş sırasında egzozdan mavi alev çıkar.', 'Boosting shoots blue flames from the exhaust.'], fiyat: [{ jeton: 150 }], sv: [4] },
+    { id: 'neon', grup: 'ozel', yer: 'neon', ikon: 'isik', ad: ['Alt ışık', 'Underglow'], acik: ['Aracının altı mavi ışıkla parlar.', 'A blue glow lights the road under your car.'], fiyat: [{ jeton: 220, tas: 12 }], sv: [6] },
+    { id: 'boyaGece', grup: 'boya', yer: 'boya', renk: '#3b57c4', boya: 0x3b57c4, ad: ['Gece mavisi', 'Night blue'], acik: ['Akşamın son rengi.', 'The last colour of dusk.'], fiyat: [{ jeton: 50 }], sv: [1] },
+    { id: 'boyaZeytin', grup: 'boya', yer: 'boya', renk: '#8aa33c', boya: 0x8aa33c, ad: ['Zeytin yeşili', 'Olive green'], acik: ['Bağ Yolu\'ndan bir ton.', 'A shade from Vineyard Road.'], fiyat: [{ jeton: 70 }], sv: [2] },
+    { id: 'boyaKar', grup: 'boya', yer: 'boya', renk: '#f4f1ea', boya: 0xf4f1ea, ad: ['Kar beyazı', 'Snow white'], acik: ['Gün batımını en iyi bu yansıtır.', 'Nothing catches the sunset better.'], fiyat: [{ jeton: 120 }], sv: [4] },
+    { id: 'boyaKizil', grup: 'boya', yer: 'boya', renk: '#d8262f', boya: 0xd8262f, ad: ['Kızıl Viraj kırmızısı', 'Kızıl Viraj red'], acik: ['Pistin kendi rengi.', 'The colour of the track itself.'], fiyat: [{ jeton: 160, tas: 8 }], sv: [6] },
+    { id: 'boyaAltin', grup: 'boya', yer: 'boya', renk: 'linear-gradient(135deg,#fff0b0,#e0a526 60%,#a86f12)', boya: 0xf0b429, ad: ['Altın varak', 'Gold leaf'], acik: ['Bütün pistlerde altın madalya alanlara.', 'For drivers with gold on every track.'], fiyat: [{ jeton: 350, tas: 20 }], sv: [9], kosul: () => medalPts() >= 9 ? null : ['Üç pistte de altın madalya gerekir', 'Needs a gold medal on all three tracks'] },
+  ],
+  kayit: () => save.market, kaydet: () => { persist(); }, xp: () => save.kazanc, cuzdan: () => ({ jeton: save.jeton, tas: save.tas }), ode: f => { save.jeton -= f.jeton || 0; save.tas -= f.tas || 0; },
+  ses: t => { audioInit(); if (t === 'al') { tone(784, 0.14, 'triangle', 0.14); tone(1175, 0.28, 'triangle', 0.14, 0.09); } else tone(660, 0.12, 'triangle', 0.12); },
+  degisti: () => { takiUygula(); }, kapandi: () => refreshMenu(),
+});
+takiUygula();
+$('bMarket').onclick = $('bMarket2').onclick = () => { audioInit(); Market.ac(); };
+
 // ---------- menü ----------
 function applyAudio() { if (master) master.gain.value = save.ses ? 0.8 : 0; if (musG) musG.gain.value = save.muzik ? 0.22 : 0; persist(); }
 function refreshMenu() {
@@ -1402,6 +1458,7 @@ function refreshMenu() {
   $('araclar').innerHTML = C.CARS.map((c, i) => { const open = carOpen(i), st = stat(c); return `<button class="sec${save.arac === i ? ' on' : ''}${open ? '' : ' kilit'}" data-i="${i}"><b>${c.ad}</b><small>${open ? c.tanim : 'Kilitli: ' + c.acil + ' madalya puanı (sende ' + medalPts() + ')'}</small>${['Hız', 'Hızlanma', 'Tutuş'].map((n, k) => `<small style="margin-top:4px">${n}</small><div class="bar"><i style="width:${Math.round(Math.min(1, st[k]) * 100)}%"></i></div>`).join('')}</button>`; }).join('');
   $('bZor').textContent = 'Rakipler: ' + ['Kolay', 'Orta', 'Zor'][save.zor]; $('bZor').style.display = save.kip === 'sure' || save.kip === 'gunes' ? 'none' : '';
   $('bKisi').textContent = save.gunesKisi === 2 ? 'İki kişi, ortak güneş' : 'Tek kişi'; $('bKisi').style.display = save.kip === 'gunes' ? '' : 'none';
+  $('bMarket').textContent = 'Market · ' + save.jeton + ' jeton';
   $('bSes').textContent = 'Ses: ' + (save.ses ? 'Açık' : 'Kapalı'); $('bMuz').textContent = 'Müzik: ' + (save.muzik ? 'Açık' : 'Kapalı');
   $('ipucu').innerHTML = Ortak.dok ? (save.kip === 'gunes' ? 'Işıklı kapılar, güneş taşları ve temiz kaymalar güneşi yükseltir; duvara çarpmak alçaltır.' : save.kip === 'iki' ? 'İki kişilik yarış klavye ister.' : 'Ekrandaki oklarla dön, GAZ ile hızlan, FREN ile yavaşla, KAY ile kay.') : save.kip === 'gunes' && save.gunesKisi === 1 ? 'Işıklı kapılar, güneş taşları ve temiz kaymalar güneşi yükseltir; duvara çarpmak alçaltır. <kbd>W A S D</kbd> ya da <kbd>Oklar</kbd> sür · <kbd>Boşluk</kbd> kay' : save.kip === 'iki' || save.kip === 'gunes' ? 'Oyuncu 1: <kbd>W A S D</kbd> + <kbd>Boşluk</kbd> el freni · Oyuncu 2: <kbd>Oklar</kbd> + <kbd>Sağ Shift</kbd> el freni · Oyun kolu da olur'
     : '<kbd>W A S D</kbd> ya da <kbd>Oklar</kbd> sür · <kbd>Boşluk</kbd> el freni (kay, bırakınca itiş kazan) · <kbd>C</kbd> kamera · <kbd>R</kbd> yeniden · <kbd>Esc</kbd> duraklat · <kbd>M</kbd> müzik';
@@ -1424,8 +1481,8 @@ window.__start = (o) => { Object.assign(save, o || {}); startRace(); };
 window.__save = save;
 requestAnimationFrame(frame);
 // dil, ses seviyesi, paylaşma
-Ortak.kur({ kose: { right: '28px', top: '8px' }, adres: 'https://furkiozknn.github.io/kizil-viraj/', kaynak: ['Abstraction · FREE Music Loop Bundle · tallbeard.itch.io · CC0', 'NewC · Spacewave · newc-42.itch.io · CC0', 'Kenney · Car Kit · kenney-assets.itch.io · CC0', 'BOOM · Poly Forest · boomstudio.itch.io · CC0', 'Kayque Rotondo · Race Track Props, Retro Town Buildings · kkyqr.itch.io · CC0', 'NOX SOUND · Essentials Series · nox-sound-design.itch.io · CC0', 'Kenney, Landeplage · Starter Kit Racing · github.com/KenneyNL · CC0'], menude: () => state === 'menu' || state === 'pause', ust: () => state === 'pause' ? $('harita').getBoundingClientRect().bottom : 0,
-  paylas: () => state !== 'result' || !race ? '' : mode === 'gunes' ? `Kızıl Viraj'da güneşin arkasından ${(race.gunes.mesafe / 1000).toFixed(2)} km gittim. Sen ne kadar gidersin?` : race.cars[0].laps.length ? `Kızıl Viraj'da ${race.tr.def.ad} pistini ${C.fmtTime(Math.min(...race.cars[0].laps))} sürede döndüm. Geçebilir misin?` : '' });
+Ortak.kur({ kose: { right: '28px', top: '8px' }, adres: 'https://furkiozknn.github.io/kizil-viraj/', kaynak: ['Abstraction · FREE Music Loop Bundle · tallbeard.itch.io · CC0', 'NewC · Spacewave · newc-42.itch.io · CC0', 'Kenney · Car Kit · kenney-assets.itch.io · CC0', 'BOOM · Poly Forest · boomstudio.itch.io · CC0', 'Kayque Rotondo · Race Track Props, Retro Town Buildings · kkyqr.itch.io · CC0', 'NOX SOUND · Essentials Series · nox-sound-design.itch.io · CC0', 'Kenney, Landeplage · Starter Kit Racing · github.com/KenneyNL · CC0'], menude: () => !Market.acik && (state === 'menu' || state === 'pause'), ust: () => state === 'pause' ? $('harita').getBoundingClientRect().bottom : 0,
+  paylas: () => state !== 'result' || !race || Market.acik ? '' : mode === 'gunes' ? `Kızıl Viraj'da güneşin arkasından ${(race.gunes.mesafe / 1000).toFixed(2)} km gittim. Sen ne kadar gidersin?` : race.cars[0].laps.length ? `Kızıl Viraj'da ${race.tr.def.ad} pistini ${C.fmtTime(Math.min(...race.cars[0].laps))} sürede döndüm. Geçebilir misin?` : '' });
 </script>
 </body>
 </html>
