@@ -116,8 +116,8 @@ Tek `index.html`, three.js 0.160 (`three/` klasörü). Kısa ve hızlı arcade y
 - Telefon ve tablet için yeni düzen: BAŞLA hep görünür, düğmeler büyük, iki parmak birden çalışır, devam edince üçten geri sayar. Yarıda bırakılan Güneşi Kovala turunun kazancı kaydedilir. Tablette hız 60 kareye çıktı, müzik dosyası küçüldü, İngilizcede kalan yazılar çevrildi.
 
 ## Android paketi (23.12.2026)
-- Paket adı `io.github.furkiozknn.kizilviraj`, v0.11.1, sürüm kodu 1. Kaynak bu deponun dışında, `D:\Claude Code\android` klasöründe; oyun dosyaları buradan kopyalanır. Kancalar: `Ortak.geri()`, `Ortak.oyunda`, `window.GIZLILIK`, `__durum()`.
-- Tablet (Galaxy Tab A7, Android 12) denemesi v0.11.0 ile 37/37, v0.11.1 ile dönme ve yazı boyu 4/4: temiz kurulum, uçak kipinde ilk açılış, geri tuşu, arka plan, zorla kapatma, güncelleme, döndürme, kenar kaydırması, çentik payı, büyük yazı, paylaşma, İngilizce. 20 dakikada 30,5 derece, bellek 140 MB, dışarı giden istek yok.
+- Paket adı `io.github.furkiozknn.kizilviraj`, v0.12.1, sürüm kodu 1. Kaynak bu deponun dışında, `D:\Claude Code\android` klasöründe; oyun dosyaları buradan kopyalanır. Kancalar: `Ortak.geri()`, `Ortak.oyunda`, `window.GIZLILIK`, `__durum()`.
+- Tablet (Galaxy Tab A7, Android 12) denemesi v0.11.0 ile 37/37, v0.12.1 ile 38/38: temiz kurulum, uçak kipinde ilk açılış, geri tuşu, arka plan, zorla kapatma, güncelleme, döndürme, kenar kaydırması, çentik payı, büyük yazı, paylaşma, İngilizce. 20 dakikada 30,5 derece, bellek 140 MB, dışarı giden istek yok.
 - Hız: gren katmanındaki `mix-blend-mode` tablette 60 kareyi 48'e indiriyordu; kaldırıldı. Şimdi 50-60 kare ve tam keskinlik; düşerse `Core.Olcek` çözünürlüğü azaltır.
 - `muzik/ufuk.ogg` yeniden sıkıştırıldı: 2,2 MB yerine 0,9 MB, süre ve döngü noktası aynı.
 - Elde denenemeyen: gelen arama, dar ve çentikli gerçek telefon, kulaklık çıkınca ses.
@@ -130,3 +130,15 @@ Tek `index.html`, three.js 0.160 (`three/` klasörü). Kısa ve hızlı arcade y
 
 ## v0.12.1 (23.12.2026)
 - Dik tutulan telefonda güneş ipucu mesafe yazısının üstüne binmez.
+
+## Sonraki güncelleme (liste, 24.12.2026)
+
+23.12.2026 karakter testi ve telefon boyu denemesinden kalanlar. Hiçbiri oyunu bozmuyor; işe başlarken önce hâlâ geçerli mi bak.
+
+- **Önce bu:** Zamana karşı kipinde hayalet hiç çıkmıyor (ilk sürümden beri). `index.html` içinde `closeGhostLap` olayı araç numarası taşımıyor, `onEvents` onu atlıyor, kayıt yazılmıyor. Düzeltme: `this.ev({ t: 'ghost', car: 0, time: lt })`. 24.12.2026'da tarayıcıda denendi: kayıt yazıldı, ikinci koşuda hayalet ve fark yazısı göründü, hata yok. Telefonda fark yazısının yeri ayrıca denenmeli.
+- İki yanı çentikli telefonda (yan) BAŞLA ve Market düğmelerinin sağ 11 pikseli ile başlığın solu güvenli alanın dışında.
+- Bariyere çok dik (76 dereceden fazla) çarpınca araç 3 saniye duruyor: burnunu çevir ya da piste geri koymayı 1 saniyeye indir. Sürtünürken gövdenin yarısı bariyerin içinde.
+- İlk biten yarış 27 jeton, en ucuz ürün 35: ilk yarışa bir kerelik ~25 jeton. Yalnız gaza basmak 634 metrede 16 jeton veriyor.
+- "KAYMA" yazısı ekranda kalıyor; yeni alınan boyaya ikinci dokunuş boyayı çıkarıyor; duraklatma ekranı yarıda bırakınca ödül olmadığını söylemiyor; 4. olunca "birincilik madalyası: bronz" yanıltıyor.
+- Güneş taşı az (4 kilometrede 1, ürünler 6 ve 20); motor ayarı düşük hızda hissedilmiyor.
+- Yükseltmeli turlara ayrı rekor tablosu, üç altından sonra usta süresi, "yükseltmesiz kazandı" rozeti. Bozuk kayıtta pist/araç/zorluk sınır denetimi.
