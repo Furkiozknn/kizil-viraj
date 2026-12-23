@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 const [islem, kim = 'sonsuz-kosu', bekle = '540'] = process.argv.slice(2);
-const kilit = 'D:\\Claude Code\\oyunlar\\_ortak\\kilit', sahipDosyasi = path.join(kilit, 'sahip.txt');
+const kilit = path.join(import.meta.dirname, '..', '..', '_ortak', 'kilit'), sahipDosyasi = path.join(kilit, 'sahip.txt');
 const bosMB = () => Math.round(os.freemem() / 1048576);
 const sahip = () => { try { return fs.readFileSync(sahipDosyasi, 'utf8').replace(/^\uFEFF/, '').trim(); } catch (e) { return ''; } };
 const sleep = ms => new Promise(r => setTimeout(r, ms));

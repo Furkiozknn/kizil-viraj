@@ -43,7 +43,7 @@ dokunmatik düğmeler de var (gerçek cihazla denenmedi).
 python -m http.server 8798 --bind 127.0.0.1
 ```
 
-Sonra tarayıcıda `http://127.0.0.1:8798/` adresini aç. three.js CDN'den yüklenir, internet gerekir.
+Sonra tarayıcıda `http://127.0.0.1:8798/` adresini aç. three.js `three/` klasöründedir, internet gerekmez.
 Testler: `node test/core.test.mjs`
 
 ## Yapı
@@ -70,10 +70,13 @@ Gerçek oyuncuyla, oyun koluyla ve telefonda denenmedi.
 - `v0.3.3`: dokunmatikte duraklat düğmesi. Android geri tuşu oyunu duraklatır, sayfadan çıkarmaz; duraklatınca dil ve ses düğmeleri skoru örtmez, menüde sürüm yazar.
 - `v0.4.0`: her pistin kendi synthwave parçası var, Güneşi Kovala'nın da. Menüdeki sürüm yazısına dokununca hazır varlıkların kaynakları açılır.
 - `v0.4.1`: telefonda KAY (el freni) düğmesi. Dar ekranda düğmeler ve hız yazısı üst üste binmez.
+- `v0.4.2`: three.js oyunun kendi klasöründen yüklenir; oyun başka bir siteye bağlı kalmadan açılır.
 
 ## Lisans
 
 Kod MIT. Bkz. [LICENSE](LICENSE).
+
+three.js 0.160.0 (`three/`): three.js yazarları, MIT. Bkz. `three/LICENSE`.
 
 Müzik: "Sketchbook 2024-09-22", Abstraction (Tallbeard Studios), [FREE Music Loop Bundle](https://tallbeard.itch.io/music-loop-bundle), CC0. Ayrıntı: `muzik/KAYNAK.txt`.
 

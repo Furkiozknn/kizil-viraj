@@ -79,7 +79,7 @@
   @media (max-height:430px) { .alt { display:none; } h1 { font-size:24px !important; } h3 { margin:5px 0 3px; font-size:10px; } .sec { padding:4px 8px; } .sec b { font-size:13px; } .sec small { font-size:10px; } #araclar .sec small:nth-of-type(n+2), #araclar .bar { display:none; } .btn { padding:7px 12px; font-size:13px; } .altsira { margin-top:6px; gap:6px; } #ipucu { margin-top:6px !important; font-size:11px; } #gunes { width:200px; top:10px; } #gunes b { font-size:15px; margin-top:6px; } }
   @media (max-width:700px) { .sec { min-width:96px; } h1 { font-size:32px; } }
 </style>
-<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
+<script type="importmap">{ "imports": { "three": "./three/three.module.min.js", "three/addons/": "./three/addons/" } }</script>
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -124,8 +124,8 @@
   <div class="altsira"><button class="btn" id="bTekrar">TEKRAR</button><button class="btn ikincil" id="bSonraki">Sonraki pist</button><button class="btn ikincil" id="bMenu2">Menü</button></div>
   <div class="ipucu" style="margin-top:10px"><kbd>R</kbd> tekrar · <kbd>Esc</kbd> menü</div>
 </div></div>
-<script src="ceviri.js?v=0.4.1"></script>
-<script src="ortak.js?v=0.4.1"></script>
+<script src="ceviri.js?v=0.4.2"></script>
+<script src="ortak.js?v=0.4.2"></script>
 <script id="core">
 // ÇEKİRDEK: DOM yok. Pist, araç fiziği, tur sayımı, yapay zekâ, hayalet. Sabit adım (1/60 sn), belirlenimci.
 (function () {

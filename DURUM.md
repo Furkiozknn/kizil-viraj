@@ -1,8 +1,8 @@
-# Kızıl Viraj (15. Yarış) — durum (22 Ara 2026, v0.4.1)
+# Kızıl Viraj (15. Yarış) — durum (22 Ara 2026, v0.4.2)
 
 v0.2.1: araba modelleri `model/` (Kenney CC0; `modelCar`, `boyaliDoku`; yüklenmezse kutu arabalar) ve müzik `muzik/ufuk.ogg` (CC0; açılamazsa eski üretilen döngü).
 
-Tek `index.html`, three.js 0.160 (CDN). Kısa ve hızlı arcade yarış: kay, çizgini bul, kendi hayaletini geç.
+Tek `index.html`, three.js 0.160 (`three/` klasörü). Kısa ve hızlı arcade yarış: kay, çizgini bul, kendi hayaletini geç.
 
 ## Özellikler
 - **Kipler:**
@@ -62,3 +62,6 @@ Tek `index.html`, three.js 0.160 (CDN). Kısa ve hızlı arcade yarış: kay, ç
 
 ## v0.4.1 (23.12.2026)
 - Telefonda KAY (el freni) düğmesi. Dar ekranda düğmeler ve hız yazısı üst üste binmez.
+
+## v0.4.2 (23.12.2026)
+- Three.js oyunun kendi klasöründen yüklenir; oyun başka bir siteye bağlı kalmadan açılır.
