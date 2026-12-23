@@ -153,10 +153,10 @@
   <div class="ipucu kl" style="margin-top:10px"><kbd>R</kbd> tekrar · <kbd>Esc</kbd> menü</div>
 </div></div>
 <div id="err" role="alert"></div>
-<script src="ceviri.js?v=0.11.0"></script>
-<script src="ortak.js?v=0.11.0"></script>
-<script src="sahne.js?v=0.11.0"></script>
-<script src="market.js?v=0.11.0"></script>
+<script src="ceviri.js?v=0.11.1"></script>
+<script src="ortak.js?v=0.11.1"></script>
+<script src="sahne.js?v=0.11.1"></script>
+<script src="market.js?v=0.11.1"></script>
 <script id="core">
 // ÇEKİRDEK: DOM yok. Pist, araç fiziği, tur sayımı, yapay zekâ, hayalet. Sabit adım (1/60 sn), belirlenimci.
 (function () {
@@ -718,7 +718,7 @@ function buildWorld(ti) {
   // başlangıç kemeri
   { const tx = tr.tx[0], tz = tr.tz[0], nx = -tz, nz = tx, mat = toon(0x2b2150), acc = toon(0xffd166);
     for (const sg of [-1, 1]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.8, 7, 0.8), mat); p.position.set(tr.x[0] + nx * sg * (tr.half + 2), 3.5, tr.z[0] + nz * sg * (tr.half + 2)); g.add(p); }
-    const cv = document.createElement('canvas'); cv.width = 512; cv.height = 64; const x = cv.getContext('2d'); x.fillStyle = '#2b2150'; x.fillRect(0, 0, 512, 64); x.fillStyle = '#ffd166'; x.font = 'bold 40px Segoe UI, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('KIZIL VİRAJ', 256, 34);
+    const cv = document.createElement('canvas'); cv.width = 512; cv.height = 64; const x = cv.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#2b2150'; x.fillRect(0, 0, 512, 64); x.fillStyle = '#ffd166'; x.font = 'bold 40px Segoe UI, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('KIZIL VİRAJ', 256, 34);
     const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
     const beam = new THREE.Mesh(new THREE.BoxGeometry(1, 1.6, tr.w + 4.8), [new THREE.MeshBasicMaterial({ map: tex }), new THREE.MeshBasicMaterial({ map: tex }), mat, mat, mat, mat]);
     beam.position.set(tr.x[0], 7, tr.z[0]); beam.rotation.y = -Math.atan2(tz, tx); g.add(beam); }
@@ -933,7 +933,7 @@ function makeCar(type, color, ghost) {
   if (!ghost) { const sh = new THREE.Mesh(new THREE.PlaneGeometry(dims.L * 1.25, dims.W * 1.5), shadowMat); sh.rotation.x = -Math.PI / 2; sh.position.y = 0.08; g.add(sh); }
   return { g, body, wheels, dims, spin: 0 };
 }
-const shadowMat = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d'), gr = x.createRadialGradient(32, 32, 4, 32, 32, 32); gr.addColorStop(0, 'rgba(20,12,30,0.62)'); gr.addColorStop(1, 'rgba(20,12,30,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(cv); return new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }); })();
+const shadowMat = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d', { willReadFrequently: true }), gr = x.createRadialGradient(32, 32, 4, 32, 32, 32); gr.addColorStop(0, 'rgba(20,12,30,0.62)'); gr.addColorStop(1, 'rgba(20,12,30,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(cv); return new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }); })();
 
 // ---------- gün batımı (Güneşi Kovala): k = 1 akşam, 0 gece ----------
 const GUN = { top: new THREE.Color(PAL.gokUst), mid: new THREE.Color(PAL.gokOrta), hor: new THREE.Color(PAL.ufuk), sis: new THREE.Color(PAL.sis), isik: new THREE.Color(PAL.isikSicak) };
@@ -944,7 +944,7 @@ function gunIsigi(k) {
   u.uSun.value.set(PAL.gunes).multiplyScalar(0.15 + 0.85 * k); u.uDir.value.copy(SUN).setY(-0.05 + 0.11 * k).normalize();
   scene.fog.color.lerpColors(GECE.sis, GUN.sis, k); sunL.color.lerpColors(GECE.isik, GUN.isik, k); sunL.intensity = 0.35 + 2.25 * k; hemi.intensity = 0.8 + 0.7 * k;
 }
-const farMat = (() => { const cv = document.createElement('canvas'); cv.width = 128; cv.height = 64; const x = cv.getContext('2d'), im = x.createImageData(128, 64);
+const farMat = (() => { const cv = document.createElement('canvas'); cv.width = 128; cv.height = 64; const x = cv.getContext('2d', { willReadFrequently: true }), im = x.createImageData(128, 64);
   for (let j = 0; j < 64; j++) for (let i = 0; i < 128; i++) { const u = i / 127, v = Math.abs(j - 31.5) / 31.5, w = 0.25 + 0.75 * u, a = Math.max(0, 1 - (v / w) * (v / w)) * Math.pow(1 - u, 1.3) * Math.min(1, u * 12), n = (j * 128 + i) * 4; im.data[n] = 255; im.data[n + 1] = 226; im.data[n + 2] = 170; im.data[n + 3] = a * 255; }
   x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(cv); return new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0, fog: false }); })();
 const farGeo = new THREE.PlaneGeometry(30, 13); farGeo.rotateX(-Math.PI / 2); farGeo.translate(17, 0.11, 0);
@@ -1504,7 +1504,7 @@ save.market = Market.kayit(save.market);
 const boyaRengi = () => { const b = Market.takili('boya'); return b ? b.boya : PAL.araba[0]; };
 const isikGeo = new THREE.PlaneGeometry(1, 1); isikGeo.rotateX(-Math.PI / 2);
 const isikMat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
-{ const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d'), gr = x.createRadialGradient(32, 32, 6, 32, 32, 32); gr.addColorStop(0, 'rgba(90,240,255,.95)'); gr.addColorStop(0.6, 'rgba(60,200,255,.55)'); gr.addColorStop(1, 'rgba(40,150,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); isikMat.map = new THREE.CanvasTexture(cv); }
+{ const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d', { willReadFrequently: true }), gr = x.createRadialGradient(32, 32, 6, 32, 32, 32); gr.addColorStop(0, 'rgba(90,240,255,.95)'); gr.addColorStop(0.6, 'rgba(60,200,255,.55)'); gr.addColorStop(1, 'rgba(40,150,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); isikMat.map = new THREE.CanvasTexture(cv); }
 function altIsik(m) { if (!Market.takili('neon')) return; const q = new THREE.Mesh(isikGeo, isikMat); q.scale.set(m.dims.L * 1.7, 1, m.dims.W * 2.4); q.position.y = 0.1; m.g.add(q); }
 function takiUygula() { const d = Market.takili('duman'), a = Market.takili('alev'); OYUNCU.duman = d ? new THREE.Color(d.ton) : COL0.duman; OYUNCU.alev = a ? new THREE.Color(a.ton) : COL0.alev; OYUNCU.alev2 = a ? new THREE.Color(a.ton2) : COL0.alev2; }
 Market.kur({
