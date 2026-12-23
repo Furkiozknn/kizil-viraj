@@ -1,4 +1,4 @@
-# Kızıl Viraj (15. Yarış) — durum (23 Ara 2026, v0.11.1)
+# Kızıl Viraj (15. Yarış) — durum (23 Ara 2026, v0.12.0)
 
 v0.2.1: araba modelleri `model/` (Kenney CC0; `modelCar`, `boyaliDoku`; yüklenmezse kutu arabalar) ve müzik `muzik/ufuk.ogg` (CC0; açılamazsa eski üretilen döngü).
 
@@ -124,3 +124,6 @@ Tek `index.html`, three.js 0.160 (`three/` klasörü). Kısa ve hızlı arcade y
 
 ## v0.11.1 (23.12.2026)
 - Oyun uzun süre arkada bekleyip dönünce araba gölgesi ve tabelalar silinmez; en büyük yazı boyunda market başlığındaki sayı kapatma düğmesinin altında kalmaz.
+
+## v0.12.0 (23.12.2026)
+- Araç bariyere değince durmaz, sürtünüp kayar. İlk açılışta seçili kip rakipli yarış; hiç sürmeden biten koşu jeton vermez. Markette ürün alınca düğme yerinden oynamaz.

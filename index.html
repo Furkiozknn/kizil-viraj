@@ -153,10 +153,10 @@
   <div class="ipucu kl" style="margin-top:10px"><kbd>R</kbd> tekrar · <kbd>Esc</kbd> menü</div>
 </div></div>
 <div id="err" role="alert"></div>
-<script src="ceviri.js?v=0.11.1"></script>
-<script src="ortak.js?v=0.11.1"></script>
-<script src="sahne.js?v=0.11.1"></script>
-<script src="market.js?v=0.11.1"></script>
+<script src="ceviri.js?v=0.12.0"></script>
+<script src="ortak.js?v=0.12.0"></script>
+<script src="sahne.js?v=0.12.0"></script>
+<script src="market.js?v=0.12.0"></script>
 <script id="core">
 // ÇEKİRDEK: DOM yok. Pist, araç fiziği, tur sayımı, yapay zekâ, hayalet. Sabit adım (1/60 sn), belirlenimci.
 (function () {
@@ -464,8 +464,11 @@ Race.prototype.collide = function () {
       const ch = Math.cos(c.h), sh = Math.sin(c.h);
       let wx = ch * c.vf - sh * c.vl, wz = sh * c.vf + ch * c.vl; const vn = wx * nx + wz * nz;
       if (vn > 0) {
-        wx -= vn * nx * 1.35; wz -= vn * nz * 1.35; wx *= 0.9; wz *= 0.9;
-        c.vf = ch * wx + sh * wz; c.vl = -sh * wx + ch * wz; c.r *= 0.5;
+        // sürtünme duvara binen yükle orantılı: sert vuran yavaşlar, teğet gelen araç kayıp gider; burun yavaşça duvara koşut döner
+        const tx = tr.tx[i], tz = tr.tz[i], v0 = wx * tx + wz * tz, vt = v0 - Math.sign(v0) * Math.min(Math.abs(v0) * 0.12, vn * Math.min(1, 0.35 + Math.abs(v0) / 30)), burun = ch * nx + sh * nz;
+        wx = tx * vt - vn * nx * 0.35; wz = tz * vt - vn * nz * 0.35;
+        if (burun > 0) { const yon = Math.sign(ch * tx + sh * tz) || 1, fark = wrapA(Math.atan2(tz * yon, tx * yon) - c.h); if (fark * c.r < 0) c.r *= 0.5; if (burun < 0.97) c.h = wrapA(c.h + clamp(fark * 0.04, -0.014, 0.014)); }
+        const c2 = Math.cos(c.h), s2 = Math.sin(c.h); c.vf = c2 * wx + s2 * wz; c.vl = -s2 * wx + c2 * wz;
         if (vn > 4 && c.hitT <= 0) { this.ev({ t: 'hit', car: c.idx, v: vn, wall: true }); c.hits++; c.hitT = 0.4; c.cleanLap = false; c.drift = 0; c.driftT = 0; }
       }
     }
@@ -618,7 +621,7 @@ const acilmadi = e => { hataKaydi('' + e); hataYaz('Oyun açılamadı. Yeniden d
 const BOT = /[?&]bot=1/.test(location.search);
 // ---------- kayıt ----------
 const KEY = 'kizil-viraj-1';
-let save = { medal: {}, best: {}, ghost: {}, ses: true, muzik: true, zor: 0, kip: 'sure', pist: 0, arac: 0, cam: 0, gunes: {}, gunesIki: {}, gunesKisi: 1 };
+let save = { medal: {}, best: {}, ghost: {}, ses: true, muzik: true, zor: 0, kip: 'yaris', pist: 0, arac: 0, cam: 0, gunes: {}, gunesIki: {}, gunesKisi: 1 };
 try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') save = Object.assign(save, s); } catch (e) {}
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} };
 const medalPts = () => C.TRACKS.reduce((a, t) => a + (save.medal[t.id] || 0), 0);
@@ -1127,7 +1130,7 @@ if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
   $('tNit').addEventListener('pointerdown', e => { e.preventDefault(); nitro(); });
 }
 
-function nitro() { if (state !== 'race' || !race || !race.nitroAc(0)) return; if (!BOT) Market.kullan('nitro'); $('dokun').classList.remove('nit'); hudEls[0].et.textContent = ''; note(0, 'NİTRO!', 'var(--vurgu)', 1); tone(220, 0.7, 'sawtooth', 0.1, 0, 880); }
+function nitro() { if (state !== 'race' || !race || !race.nitroAc(0)) return; if (!BOT) Market.kullan('nitro', true); $('dokun').classList.remove('nit'); hudEls[0].et.textContent = ''; note(0, 'NİTRO!', 'var(--vurgu)', 1); tone(220, 0.7, 'sawtooth', 0.1, 0, 880); }
 $('tDur').addEventListener('pointerdown', e => { e.preventDefault(); pause(true); });
 // ---------- oyun durumu ----------
 let state = 'menu', race = null, cars3 = [], ghost = null, ghostMesh = null, players = 1, camS = [], shake = [0, 0], mode = 'sure', lastTick = 0, acc = 0;
@@ -1246,7 +1249,7 @@ function showResult() {
     const km = v => (v / 1000).toFixed(2).replace('.', ',') + ' km', satir = (a, b) => '<tr><td>' + a + '</td><td style="text-align:right"><b>' + b + '</b></td></tr>';
     $('sBas').textContent = km(m); $('sAlt').textContent = (eski && m > eski ? 'YENİ REKOR (eskisi ' + km(eski) + ') · ' : '') + 'Unvan: ' + u.ad + (u.sonraki ? ' · sıradaki ' + u.sonraki[1] + ' için ' + km(u.sonraki[0]) : '');
     $('sTab').innerHTML = satir('Güneşin arkasından', C.fmtTime(race.t)) + satir('Geçilen kapı', g.kapi - 1) + satir('Güneş taşı', g.tas) + satir('Kaymayla kazanılan güneş', g.kaymaSn.toFixed(1).replace('.', ',') + ' sn') + satir(players === 2 ? 'İki kişilik rekor' : 'Bu pistte rekorun', km(Math.max(m, eski)));
-  odulVer(Math.min(150, 8 + m / 80), players === 1 ? g.tas : Math.ceil(g.tas / 2)); $('bSonraki').style.display = 'none'; show('sonuc'); return 0;
+  odulVer(g.kapi > 1 || m >= 200 ? Math.min(150, 8 + m / 80) : 0, players === 1 ? g.tas : Math.ceil(g.tas / 2)); $('bSonraki').style.display = 'none'; show('sonuc'); return 0;
   }
   let medal = 0, alt = '';
   const best = Math.min(...me.laps);

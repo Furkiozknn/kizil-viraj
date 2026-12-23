@@ -116,5 +116,13 @@ for (let ti = 0; ti < 3; ti++) {
   const r = new C.Race({ track: 0, cars: [{ car: 0, ctl: 'human', nitro: 1 }], gunes: true, gunesEk: 6 }); ok(r.gunes.sure === C.GUNES.bas + 6, 'güneş merceği'); ok(!r.nitroAc(0), 'nitro geri sayımda açıldı');
   for (let k = 0; k < 200; k++) r.step([hum()]); ok(r.nitroAc(0) && r.cars[0].boost === 2.5 && !r.nitroAc(0), 'nitro bir kez çalışmalı');
 }
+// Bariyere sürtünen araç durmaz, kayıp gider; duvardan uzağa kırınca ayrılır
+{
+  const r = new C.Race({ track: 0, cars: [{ car: 1, ctl: 'human' }], laps: 3, seed: 1 }), tr = r.tr, c = r.cars[0]; while (r.t < 0) r.step([hum()]);
+  let en = 1e9, i = 0; for (let j = 0; j < tr.N; j += 4) { let q = 0; for (let k = 0; k < Math.round(110 / tr.ds); k++) q += Math.abs(tr.k[(j + k) % tr.N]); if (q < en) { en = q; i = j; } }
+  const koy = aci => { const d = tr.wall - 1.2; c.x = tr.x[i] - tr.tz[i] * d; c.z = tr.z[i] + tr.tx[i] * d; c.h = Math.atan2(tr.tz[i], tr.tx[i]) + aci; c.vf = 38; c.vl = c.r = c.st = 0; c.li = i; }, sur = (s, n) => { for (let k = 0; k < n; k++) r.step([hum({ t: 1, s })]); return Math.hypot(c.vf, c.vl); };
+  for (const [aci, s, az] of [[0.1, 0, 18], [0.2, 0, 15], [0.4, 0, 12], [0.1, 1, 12], [0.2, 1, 10], [0.4, 1, 5]]) { koy(aci); const v = sur(s, 150); ok(v > az, `bariyere sürtünen araç durdu (açı ${aci}, direksiyon ${s}): ${v.toFixed(1)} m/sn`); }
+  koy(0.2); sur(0, 24); sur(-0.6, 100); ok(Math.abs(c.d) < tr.wall - 1.2, 'araç bariyerden ayrılamadı');
+}
 console.log(`${fails === 0 ? 'TÜM TESTLER GEÇTİ' : fails + ' HATA'}  (${((Date.now() - t0) / 1000).toFixed(1)} sn)`);
 process.exitCode = fails ? 1 : 0;
