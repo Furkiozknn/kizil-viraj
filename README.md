@@ -74,6 +74,7 @@ Gerçek oyuncuyla, oyun koluyla ve telefonda denenmedi.
 - `v0.5.0`: kısa ara sahneler: gün batımında liman yolu, son tur, güneşi kovalama ve yarışın sonları. Dokunuş ya da tuş hemen geçer; girişi menüdeki Hikâye düğmesi yeniden oynatır.
 - `v0.6.0`: yeni yol kenarları: katmanlı çamlar, meşeler, çalılar, kayalar ve ağaç gölgeleri. Bağ Yolu serviler ve zeytinlerle, Kanyon Geçidi kayalar ve kuru otlarla doldu.
 - `v0.7.0`: gerçek kayıt sesler: motor, lastik kayması ve çarpma. Motorun devri hıza ve gaza göre yükselir.
+- `v0.8.0`: pist kenarları doldu: lastik duvarları, viraj okları, saman balyaları, bayraklar, tribünler ve çadırlar. Kanyonda kaktüsler, bağ yolunda kağnılar var.
 
 ## Lisans
 
@@ -86,6 +87,8 @@ Müzik: "Sketchbook 2024-09-22", Abstraction (Tallbeard Studios), [FREE Music Lo
 Araba modelleri: Kenney, [Car Kit](https://kenney-assets.itch.io/car-kit), CC0. Ayrıntı: `model/KAYNAK.txt`.
 
 Ağaç, çalı ve kayalar: BOOM, [Poly Forest](https://boomstudio.itch.io/poly-forest), CC0. Ayrıntı: `model/KAYNAK.txt`.
+
+Tribün, tabela, lastik duvarı ve öteki pist kenarı nesneleri: Kayque Rotondo, [Race Track & Street Props](https://kkyqr.itch.io/race-track-street-props-low-poly-3d) ve [Retro Town Buildings](https://kkyqr.itch.io/retro-town-buildings-low-poly-3d), CC0. Ayrıntı: `model/KAYNAK.txt`.
 
 Motor sesi: NOX SOUND, [Essentials Series](https://nox-sound-design.itch.io/essentials-series-sfx-nox-sound); lastik kayması (Landeplage) ve çarpma: Kenney, [Starter Kit Racing](https://github.com/KenneyNL/Starter-Kit-Racing), CC0. Ayrıntı: `ses/KAYNAK.txt`.
 

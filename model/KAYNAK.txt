@@ -7,3 +7,9 @@ Ağaç, çalı, kaya, kütük ve ot (doga/): "Poly Forest", BOOM
 https://boomstudio.itch.io/poly-forest
 Lisans: CC0 (kamu malı)
 Dosyalar değiştirilmedi; renkler oyunda pistin paletine çevrilir.
+
+Pist kenarı nesneleri (pist.glb): Kayque Rotondo
+lastik, tabela, saman, bayrak, çit, korkuluk, kağnı, kaktüs, varil, direk: "Race Track & Street Props Low Poly 3D", https://kkyqr.itch.io/race-track-street-props-low-poly-3d
+tribün, çadır, araba, ışık, kule: "Retro Town Buildings Low Poly 3D", https://kkyqr.itch.io/retro-town-buildings-low-poly-3d
+Lisans: CC0 (kamu malı)
+Betikle birleştirildi: dokusu yerine düz köşe rengi kullanılır.
