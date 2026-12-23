@@ -135,7 +135,7 @@ Tek `index.html`, three.js 0.160 (`three/` klasörü). Kısa ve hızlı arcade y
 
 23.12.2026 karakter testi ve telefon boyu denemesinden kalanlar. Hiçbiri oyunu bozmuyor; işe başlarken önce hâlâ geçerli mi bak.
 
-- **Önce bu:** Zamana karşı kipinde hayalet hiç çıkmıyor (ilk sürümden beri). `index.html` içinde `closeGhostLap` olayı araç numarası taşımıyor, `onEvents` onu atlıyor, kayıt yazılmıyor. Düzeltme: `this.ev({ t: 'ghost', car: 0, time: lt })`. 24.12.2026'da tarayıcıda denendi: kayıt yazıldı, ikinci koşuda hayalet ve fark yazısı göründü, hata yok. Telefonda fark yazısının yeri ayrıca denenmeli.
+- **Önce bu:** Zamana karşı kipinde hayalet hiç çıkmıyor (ilk sürümden beri). `index.html` içinde `closeGhostLap` olayı araç numarası taşımıyor, `onEvents` onu atlıyor, kayıt yazılmıyor. Düzeltme: `this.ev({ t: 'ghost', car: 0, time: lt })`. 24.12.2026'da tarayıcıda denendi: kayıt yazıldı, ikinci koşuda hayalet ve fark yazısı göründü, hata yok. Dört telefon boyunda da denendi: fark yazısı hiçbir şeyin üstüne binmiyor. Yayın için onay bekliyor.
 - İki yanı çentikli telefonda (yan) BAŞLA ve Market düğmelerinin sağ 11 pikseli ile başlığın solu güvenli alanın dışında.
 - Bariyere çok dik (76 dereceden fazla) çarpınca araç 3 saniye duruyor: burnunu çevir ya da piste geri koymayı 1 saniyeye indir. Sürtünürken gövdenin yarısı bariyerin içinde.
 - İlk biten yarış 27 jeton, en ucuz ürün 35: ilk yarışa bir kerelik ~25 jeton. Yalnız gaza basmak 634 metrede 16 jeton veriyor.
