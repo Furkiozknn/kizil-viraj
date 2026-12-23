@@ -96,7 +96,7 @@
   }
   @media (max-width:560px) {   /* dar ekran: harita küçülür, güneş göstergesi yazının üstüne geçer */
     .dok #harita { width:104px; height:104px; } .dok .hud .fark { top:calc(92px + env(safe-area-inset-top, 0px)); }
-    .dok.gk #gunes { left:calc(14px + env(safe-area-inset-left, 0px)); transform:none; width:calc(100vw - 152px); text-align:left; } .dok.gk #gunes b { margin-top:6px; font-size:18px; } .dok.gk .hud .sol { top:calc(62px + env(safe-area-inset-top, 0px)); } .dok.gk #tDur { top:calc(142px + env(safe-area-inset-top, 0px)); }
+    .dok.gk #gunes { left:calc(14px + env(safe-area-inset-left, 0px)); transform:none; width:calc(100vw - 152px); text-align:left; } .dok.gk #gunes b { margin-top:6px; font-size:17px; line-height:1.15; } .dok.gk .hud .sol { top:calc(76px + env(safe-area-inset-top, 0px)); } .dok.gk #tDur { top:calc(156px + env(safe-area-inset-top, 0px)); }
   }
   @media (min-width:700px) and (min-height:700px) { .dok .ekran .kutu { zoom:1.25; } .dok #harita { width:180px; height:180px; } .dok .hud .sol { font-size:16px; } .dok .hud .sol b { font-size:28px; } .dok #tDur { top:calc(108px + env(safe-area-inset-top, 0px)); width:58px; height:58px; } }
   #err { position:fixed; left:50%; bottom:calc(16px + env(safe-area-inset-bottom, 0px)); transform:translateX(-50%); box-sizing:border-box; width:min(420px, calc(100vw - 32px)); background:#2b2150; color:#fff; border:2px solid var(--vurgu); border-radius:14px; font-size:15px; line-height:1.4; text-align:center; padding:12px 16px; display:none; z-index:70; cursor:pointer; }
@@ -153,10 +153,10 @@
   <div class="ipucu kl" style="margin-top:10px"><kbd>R</kbd> tekrar · <kbd>Esc</kbd> menü</div>
 </div></div>
 <div id="err" role="alert"></div>
-<script src="ceviri.js?v=0.12.0"></script>
-<script src="ortak.js?v=0.12.0"></script>
-<script src="sahne.js?v=0.12.0"></script>
-<script src="market.js?v=0.12.0"></script>
+<script src="ceviri.js?v=0.12.1"></script>
+<script src="ortak.js?v=0.12.1"></script>
+<script src="sahne.js?v=0.12.1"></script>
+<script src="market.js?v=0.12.1"></script>
 <script id="core">
 // ÇEKİRDEK: DOM yok. Pist, araç fiziği, tur sayımı, yapay zekâ, hayalet. Sabit adım (1/60 sn), belirlenimci.
 (function () {

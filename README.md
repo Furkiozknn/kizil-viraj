@@ -90,6 +90,7 @@ Android tablette denendi; gerçek oyuncuyla, oyun koluyla ve telefonda denenmedi
 - `v0.11.0`: telefon ve tablet için yeni düzen: BAŞLA hep görünür, düğmeler büyük, iki parmak birden çalışır, devam edince üçten geri sayar. Yarıda bırakılan Güneşi Kovala turunun kazancı kaydedilir. Tablette hız 60 kareye çıktı, müzik dosyası küçüldü, İngilizcede kalan yazılar çevrildi.
 - `v0.11.1`: oyun uzun süre arkada bekleyip dönünce araba gölgesi ve tabelalar silinmez; en büyük yazı boyunda market başlığındaki sayı kapatma düğmesinin altında kalmaz.
 - `v0.12.0`: araç bariyere değince durmaz, sürtünüp kayar. İlk açılışta seçili kip rakipli yarış; hiç sürmeden biten koşu jeton vermez. Markette ürün alınca düğme yerinden oynamaz.
+- `v0.12.1`: dik tutulan telefonda güneş ipucu mesafe yazısının üstüne binmez.
 
 ## Lisans
 
