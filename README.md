@@ -84,6 +84,7 @@ Gerçek oyuncuyla, oyun koluyla ve telefonda denenmedi.
 - `v0.8.0`: pist kenarları doldu: lastik duvarları, viraj okları, saman balyaları, bayraklar, tribünler ve çadırlar. Kanyonda kaktüsler, bağ yolunda kağnılar var.
 - `v0.8.1`: tablet ve telefonda daha akıcı: kare hızı düşerse çözünürlük kendiliğinden kademeli azalır.
 - `v0.9.0`: market aÃ§Ä±ldÄ±: yarÄ±ÅŸlardan jeton, GÃ¼neÅŸi Kovala'dan gÃ¼neÅŸ taÅŸÄ± kazan; motor, lastik, nitro, gÃ¼neÅŸ merceÄŸi, boya, renkli duman, egzoz alevi ve alt Ä±ÅŸÄ±k al. ÃœrÃ¼nlerin seviye kilidi ve sÄ±nÄ±rÄ± var.
+- `v0.9.1`: market kilit yazıları sürücü seviyesini kendi adıyla söyler; İngilizcede tekil para adı düzeldi.
 
 ## Lisans
 

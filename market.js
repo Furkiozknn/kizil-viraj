@@ -10,8 +10,10 @@
   const tavan = u => u.max || (u.tur === 'kademe' ? u.fiyat.length : 1), son = (d, n) => d[Math.min(n, d.length - 1)];
   const esik = n => (a.adim || 50) * n * (n - 1) / 2;              // n. seviye için gereken toplam kazanç
   const seviye = xp => { let n = 1; while (xp >= esik(n + 1)) n++; return n; };
+  // oyunun kendi seviyesi varsa a.sv() verir: { n, oran, not:[tr,en] }; yoksa toplam kazançtan hesaplanır
+  const SV = () => a.sv ? a.sv().n : seviye(a.xp());
   function durum(u) {
-    const n = sahip(u.id), sv = seviye(a.xp()), fiyat = son(u.fiyat, n), gerek = son(u.sv || [1], n), c = a.cuzdan();
+    const n = sahip(u.id), sv = SV(), fiyat = son(u.fiyat, n), gerek = son(u.sv || [1], n), c = a.cuzdan();
     const eksik = Object.keys(fiyat).filter(p => (c[p] || 0) < fiyat[p]).map(p => [p, fiyat[p] - (c[p] || 0)]);
     const dolu = n >= tavan(u), kosul = !dolu && u.kosul ? u.kosul() : null;
     return { n, max: tavan(u), dolu, fiyat, gerek, kilit: !dolu && sv < gerek, kosul, eksik, alinir: !dolu && sv >= gerek && !kosul && !eksik.length };
@@ -23,7 +25,7 @@
   function tak(id) { const u = bul(id), k = a.kayit(); if (!u || !u.yer || !sahip(id)) return false; if (k.tak[u.yer] === id) delete k.tak[u.yer]; else k.tak[u.yer] = id; a.kaydet(); return true; }
   function kullan(id) { const k = a.kayit(); if (!sahip(id) || k.kapali[id]) return false; k.al[id]--; a.kaydet(); return true; }   // stoktan bir tane düşer
   const M = K.Market = {
-    acik: false, durum: id => durum(bul(id)), sahip, seviye: () => seviye(a.xp()), esik, al, tak, kullan,
+    acik: false, durum: id => durum(bul(id)), sahip, seviye: SV, esik, al, tak, kullan,
     takili: yer => { const id = a.kayit().tak[yer]; return id && sahip(id) ? bul(id) : null; },
     hazir: id => sahip(id) > 0 && !a.kayit().kapali[id],
     // kayıt nesnesini eksik alanlarla tamamlar; bozuk ya da eski kayıt oyunu durdurmaz
@@ -43,8 +45,9 @@
     kilit: 'M6 10V7a6 6 0 0112 0v3h1v11H5V10zm3 0h6V7a3 3 0 00-6 0z', bomba: 'M10 8a7 7 0 100 14 7 7 0 000-14zM13 7l3-3 2 2-3 3zM18 3l1-2 1 2 2 1-2 1-1 2-1-2-2-1z', balta: 'M4 20L14 8l2 2L6 22zM12 3c4-2 8 0 9 4-1 4-4 6-8 5l3-3-4-3z', kitap: 'M4 3h7l1 1 1-1h7v16h-7l-1 1-1-1H4zM12 6v12',
     tas: 'M3 17l3-9 6-4 7 3 2 8-5 6H7z', kule: 'M5 22V9H4V3h3v2h3V3h4v2h3V3h3v6h-1v13h-5v-5h-4v5z', firca: 'M20 2L9 13l2 2L22 4zM8 14c-3 0-3 3-6 6 4 2 9 1 9-3z', nota: 'M9 3l11-2v14a3 3 0 11-2-2.800V6L11 7.500V18a3 3 0 11-2-2.800z', goz: 'M12 5C6 5 2 12 2 12s4 7 10 7 10-7 10-7-4-7-10-7zm0 3a4 4 0 110 8 4 4 0 010-8z', kutu: 'M3 7l9-5 9 5v10l-9 5-9-5zM12 12v9M3 7l9 5 9-5', kanat: 'M2 6c7-2 13 0 20 8-5-1-7 0-9 3-1-3-3-4-6-4 1-2-1-5-5-7z',
   };
+  const SA = () => D(a.seviyeAd || ['Seviye', 'Level']);
   const ikon = u => u.renk ? `<i class="mk-renk" style="background:${u.renk}"></i>` : `<svg viewBox="0 0 24 24"><path d="${IKON[u.ikon] || IKON.kutu}"/></svg>`;
-  const para = p => { const x = a.paralar.find(q => q.id === p); return x; }, fiyatYazi = f => Object.keys(f).map(p => `<span class="mk-f"><i style="background:${para(p).renk}"></i>${S(f[p])} ${D(para(p).ad)}</span>`).join(' + ');
+  const para = p => a.paralar.find(q => q.id === p), PA = (p, n) => n === 1 && EN() ? D(para(p).ad).replace(/s$/, '') : D(para(p).ad), fiyatYazi = f => Object.keys(f).map(p => `<span class="mk-f"><i style="background:${para(p).renk}"></i>${S(f[p])} ${PA(p, f[p])}</span>`).join(' + ');
 
   function kart(u) {
     const d = durum(u), k = a.kayit(), takili = u.yer && k.tak[u.yer] === u.id; let dg = '', not = '';
@@ -52,18 +55,18 @@
     if (d.dolu && u.tur !== 'stok' && u.yer) dg = `<button data-tak="${u.id}" class="${takili ? 'on' : ''}">${takili ? Y('Kullanılıyor', 'In use') : Y('Kullan', 'Use')}</button>`;
     else if (d.dolu) dg = `<button disabled>${u.tur === 'stok' ? Y('Stok dolu', 'Stock full') : Y('Tamamlandı', 'Maxed')}</button>`;
     else {
-      not = d.kilit ? Y('Seviye ' + d.gerek + ' gerekir, sen ' + seviye(a.xp()) + ' seviyesindesin', 'Needs level ' + d.gerek + ', you are level ' + seviye(a.xp()))
-        : d.kosul ? D(d.kosul) : d.eksik.map(([p, n]) => S(n) + ' ' + D(para(p).ad) + Y(' eksik', ' short')).join(', ');
-      dg = `<button data-al="${u.id}" ${d.alinir ? '' : 'disabled'}>${d.kilit || d.kosul ? '<svg viewBox="0 0 24 24"><path d="' + IKON.kilit + '"/></svg>' : ''}${fiyatYazi(d.fiyat)}</button>`;
+      not = d.kilit ? Y(SA() + ' ' + d.gerek + ' gerekir, seninki ' + SV(), 'Needs ' + SA().toLowerCase() + ' ' + d.gerek + ', yours is ' + SV())
+        : d.kosul ? D(d.kosul) : d.eksik.map(([p, n]) => S(n) + ' ' + PA(p, n) + Y(' eksik', ' short')).join(', ');
+      dg = `<button data-al="${u.id}" ${d.alinir ? '' : 'disabled'}>${d.kilit || d.kosul ? '<svg viewBox="0 0 24 24"><path d="' + IKON.kilit + '"/></svg>' : ''}${fiyatYazi(d.fiyat) || (d.kosul ? Y('Kilitli', 'Locked') : Y('Al', 'Get'))}</button>`;
     }
     const ac = u.tur === 'stok' && d.n ? `<button data-kapali="${u.id}" class="mk-ince ${k.kapali[u.id] ? '' : 'on'}">${k.kapali[u.id] ? Y('Sıradaki oyunda: kapalı', 'Next game: off') : Y('Sıradaki oyunda: açık', 'Next game: on')}</button>` : '';
     return `<div class="mk-kart${d.kilit || d.kosul ? ' kilitli' : ''}${takili ? ' takili' : ''}" data-id="${u.id}"><div class="mk-ust">${ikon(u)}<div><b>${D(u.ad)}</b><em>${sinir}</em></div></div><p>${D(u.acik)}</p>${not ? `<small>${not}</small>` : ''}<div class="mk-dg">${dg}${ac}</div></div>`;
   }
   function ciz() {
-    if (!kok) return; const xp = a.xp(), sv = seviye(xp), b = esik(sv), s = esik(sv + 1), c = a.cuzdan(), kay = kok.querySelector('.mk-liste'), y = kay ? kay.scrollTop : 0;
+    if (!kok) return; const x = a.sv ? a.sv() : (xp => { const n = seviye(xp), b = esik(n), s = esik(n + 1); return { n, oran: (xp - b) / (s - b), not: ['Sonraki seviyeye ' + S(s - xp), 'Next level in ' + S(s - xp)] }; })(a.xp()), c = a.cuzdan(), kay = kok.querySelector('.mk-liste'), y = kay ? kay.scrollTop : 0;
     const odak = kok.contains(document.activeElement) && document.activeElement.closest('.mk-kart'), oid = odak && odak.dataset.id;
     kok.innerHTML = `<div class="mk-ic"><div class="mk-bas"><h2>${D(a.baslik || ['Market', 'Shop'])}</h2><div class="mk-cuz">${a.paralar.map(p => `<span><i style="background:${p.renk}"></i><b>${S(c[p.id] || 0)}</b> ${D(p.ad)}</span>`).join('')}</div>
-<div class="mk-sv"><b>${D(a.seviyeAd || ['Seviye', 'Level'])} ${sv}</b><div><i style="width:${Math.round((xp - b) / (s - b) * 100)}%"></i></div><small>${Y('Sonraki seviyeye ', 'Next level in ')}${S(s - xp)}</small></div><button class="mk-kapat" data-kapat aria-label="${Y('Kapat', 'Close')}">×</button></div>
+<div class="mk-sv"><b>${SA()} ${x.n}</b><div><i style="width:${Math.round(x.oran * 100)}%"></i></div><small>${D(x.not)}</small></div><button class="mk-kapat" data-kapat aria-label="${Y('Kapat', 'Close')}">×</button></div>
 <div class="mk-liste">${a.gruplar.map(g => `<h3>${D(g.ad)}</h3>${g.not ? `<p class="mk-not">${D(g.not)}</p>` : ''}<div class="mk-izgara">${a.urunler.filter(u => u.grup === g.id).map(kart).join('')}</div>`).join('')}<p class="mk-not">${D(a.nasil)}</p></div></div>`;
     kok.querySelector('.mk-liste').scrollTop = y;
     const hedef = oid && kok.querySelector(`[data-id="${oid}"] button:not(:disabled)`); if (hedef) hedef.focus({ preventScroll: true });

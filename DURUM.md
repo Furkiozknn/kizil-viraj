@@ -1,4 +1,4 @@
-# Kızıl Viraj (15. Yarış) — durum (23 Ara 2026, v0.9.0)
+# Kızıl Viraj (15. Yarış) — durum (23 Ara 2026, v0.9.1)
 
 v0.2.1: araba modelleri `model/` (Kenney CC0; `modelCar`, `boyaliDoku`; yüklenmezse kutu arabalar) ve müzik `muzik/ufuk.ogg` (CC0; açılamazsa eski üretilen döngü).
 
@@ -104,3 +104,6 @@ Tek `index.html`, three.js 0.160 (`three/` klasörü). Kısa ve hızlı arcade y
 
 ## v0.9.0 (23.12.2026)
 - Market aÃ§Ä±ldÄ±: yarÄ±ÅŸlardan jeton, GÃ¼neÅŸi Kovala'dan gÃ¼neÅŸ taÅŸÄ± kazan; motor, lastik, nitro, gÃ¼neÅŸ merceÄŸi, boya, renkli duman, egzoz alevi ve alt Ä±ÅŸÄ±k al. ÃœrÃ¼nlerin seviye kilidi ve sÄ±nÄ±rÄ± var.
+
+## v0.9.1 (23.12.2026)
+- Market kilit yazıları sürücü seviyesini kendi adıyla söyler; İngilizcede tekil para adı düzeldi.
