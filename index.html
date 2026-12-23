@@ -126,9 +126,9 @@
   <div class="altsira"><button class="btn" id="bTekrar">TEKRAR</button><button class="btn ikincil" id="bSonraki">Sonraki pist</button><button class="btn ikincil" id="bMenu2">Menü</button></div>
   <div class="ipucu" style="margin-top:10px"><kbd>R</kbd> tekrar · <kbd>Esc</kbd> menü</div>
 </div></div>
-<script src="ceviri.js?v=0.8.0"></script>
-<script src="ortak.js?v=0.8.0"></script>
-<script src="sahne.js?v=0.8.0"></script>
+<script src="ceviri.js?v=0.8.1"></script>
+<script src="ortak.js?v=0.8.1"></script>
+<script src="sahne.js?v=0.8.1"></script>
 <script id="core">
 // ÇEKİRDEK: DOM yok. Pist, araç fiziği, tur sayımı, yapay zekâ, hayalet. Sabit adım (1/60 sn), belirlenimci.
 (function () {
@@ -1238,12 +1238,13 @@ function renderMap() {
   if (ghost && ghostMesh && ghostMesh.g.visible) { x.fillStyle = 'rgba(191,232,255,.9)'; x.beginPath(); x.arc(ghostMesh.g.position.x * sc + ox, ghostMesh.g.position.z * sc + oz, 6, 0, 7); x.fill(); }
   for (let i = race.cars.length - 1; i >= 0; i--) { const c = race.cars[i]; x.fillStyle = '#' + PAL.araba[i].toString(16).padStart(6, '0'); x.strokeStyle = '#1e1632'; x.lineWidth = 3; x.beginPath(); x.arc(c.x * sc + ox, c.z * sc + oz, i < players ? 9 : 7, 0, 7); x.fill(); x.stroke(); }
 }
-let fpsN = 0, fpsT = performance.now(), fps = 60, fpsMin = 999;
+let fpsN = 0, fpsT = performance.now(), fps = 60, fpsMin = 999, lowN = 0;
 window.__stats = { fps: 60 };
 function frame(now) {
   requestAnimationFrame(frame);
   const dtr = Math.min(0.1, (now - lastTick) / 1000); lastTick = now;
-  fpsN++; if (now - fpsT > 1000) { fps = fpsN * 1000 / (now - fpsT); fpsN = 0; fpsT = now; if (state === 'race' && race && race.t > 1) fpsMin = Math.min(fpsMin, fps); window.__stats = { fps: Math.round(fps), fpsMin: fpsMin === 999 ? null : Math.round(fpsMin), state, t: race ? +race.t.toFixed(1) : 0, players, calls: renderer.info.render.calls, tris: renderer.info.render.triangles }; }
+  fpsN++; if (now - fpsT > 1000) { fps = fpsN * 1000 / (now - fpsT); fpsN = 0; fpsT = now; if (state === 'race' && race && race.t > 1) { fpsMin = Math.min(fpsMin, fps); lowN = fps < 50 ? lowN + 1 : 0; const pr = renderer.getPixelRatio(); if (lowN >= 3 && pr > 0.8) { renderer.setPixelRatio(Math.max(0.8, pr - 0.15)); resize(); lowN = 0; } }   // zayıf cihaz: 3 sn üst üste 50'nin altında kalırsa çözünürlük kademeli düşer
+    window.__stats = { fps: Math.round(fps), fpsMin: fpsMin === 999 ? null : Math.round(fpsMin), state, t: race ? +race.t.toFixed(1) : 0, players, calls: renderer.info.render.calls, tris: renderer.info.render.triangles }; }
   sky.material.uniforms.uT.value = (now * 0.01) % 100;
   if (AC) musicTick();
   const W = innerWidth, H = innerHeight;

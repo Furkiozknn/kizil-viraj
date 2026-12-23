@@ -1,4 +1,4 @@
-# Kızıl Viraj (15. Yarış) — durum (23 Ara 2026, v0.8.0)
+# Kızıl Viraj (15. Yarış) — durum (23 Ara 2026, v0.8.1)
 
 v0.2.1: araba modelleri `model/` (Kenney CC0; `modelCar`, `boyaliDoku`; yüklenmezse kutu arabalar) ve müzik `muzik/ufuk.ogg` (CC0; açılamazsa eski üretilen döngü).
 
@@ -88,7 +88,10 @@ Tek `index.html`, three.js 0.160 (`three/` klasörü). Kısa ve hızlı arcade y
 
 ## Pist kenarı nesneleri
 - `model/pist.glb` (293 KB, 19 nesne, köşe renkli, dokusuz). Kod: `ESYA`, `esyaKur`, `esyaYukle`, `buildWorld` içinde `koyE`/`koyI`; görünürlük `dogaLod`. Dosya gelmezse yol kenarı boş kalır. Hiçbiri çarpışmaya girmez.
-- Ölçüm (PC): 70-132 bin üçgen, 60-119 çizim, 56-57 kare/sn.
+- Ölçüm (PC): 70-132 bin üçgen, 60-119 çizim, 56-57 kare/sn. Tablet (Galaxy Tab A7): 45, otomatik çözünürlükle (`lowN`) 50-57 kare/sn. Yavaşlatan nesneler değil, dolgu (piksel).
 
 ## v0.8.0 (23.12.2026)
 - Pist kenarları doldu: lastik duvarları, viraj okları, saman balyaları, bayraklar, tribünler ve çadırlar. Kanyonda kaktüsler, bağ yolunda kağnılar var.
+
+## v0.8.1 (23.12.2026)
+- Tablet ve telefonda daha akıcı: kare hızı düşerse çözünürlük kendiliğinden kademeli azalır.
