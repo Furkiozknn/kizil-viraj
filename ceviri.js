@@ -36,6 +36,7 @@ window.CEVIRI = [
   ["EN İYİ", "BEST"],
   ["FREN", "BRAKE"],
   ["GAZ", "GAS"],
+  ["KAY", "DRIFT"],
   ["Gün batımında kısa ve hızlı turlar. Kay, çizgini bul, kendi hayaletini geç.", "Short, fast laps at sunset. Drift, find your line, beat your own ghost."],
   ["Kip", "Mode"],
   ["Zamana karşı", "Time trial"],
@@ -191,7 +192,7 @@ window.CEVIRI = [
   ["GÜNEŞ # sn", "SUN # s"],
   ["EN İYİ {}", "BEST {}"],
   ["İki kişilik yarış klavye ister.", "Two-player races need a keyboard."],
-  ["Ekrandaki oklarla dön, GAZ ile hızlan, FREN ile yavaşla.", "Steer with the on-screen arrows, GAS to go, BRAKE to slow down."],
+  ["Ekrandaki oklarla dön, GAZ ile hızlan, FREN ile yavaşla, KAY ile kay.", "Steer with the on-screen arrows, GAS to go, BRAKE to slow down, DRIFT to slide."],
   ["Klavye ister", "Needs a keyboard"],
 ];
 // Parmakla oynanırken: [Türkçe metin, dokunmatikte Türkçesi, dokunmatikte İngilizcesi].
