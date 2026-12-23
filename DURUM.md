@@ -114,3 +114,10 @@ Tek `index.html`, three.js 0.160 (`three/` klasörü). Kısa ve hızlı arcade y
 
 ## v0.11.0 (23.12.2026)
 - Telefon ve tablet için yeni düzen: BAŞLA hep görünür, düğmeler büyük, iki parmak birden çalışır, devam edince üçten geri sayar. Yarıda bırakılan Güneşi Kovala turunun kazancı kaydedilir. Tablette hız 60 kareye çıktı, müzik dosyası küçüldü, İngilizcede kalan yazılar çevrildi.
+
+## Android paketi (23.12.2026)
+- Paket adı `io.github.furkiozknn.kizilviraj`, v0.11.0, sürüm kodu 1. Kaynak bu deponun dışında, `D:\Claude Code\android` klasöründe; oyun dosyaları buradan kopyalanır. Kancalar: `Ortak.geri()`, `Ortak.oyunda`, `window.GIZLILIK`, `__durum()`.
+- Tablet (Galaxy Tab A7, Android 12) denemesi 37/37: temiz kurulum, uçak kipinde ilk açılış, geri tuşu, arka plan, zorla kapatma, güncelleme, döndürme, kenar kaydırması, çentik payı, büyük yazı, paylaşma, İngilizce. 20 dakikada 30,5 derece, bellek 140 MB, dışarı giden istek yok.
+- Hız: gren katmanındaki `mix-blend-mode` tablette 60 kareyi 48'e indiriyordu; kaldırıldı. Şimdi 50-60 kare ve tam keskinlik; düşerse `Core.Olcek` çözünürlüğü azaltır.
+- `muzik/ufuk.ogg` yeniden sıkıştırıldı: 2,2 MB yerine 0,9 MB, süre ve döngü noktası aynı.
+- Elde denenemeyen: gelen arama, dar ve çentikli gerçek telefon, kulaklık çıkınca ses.
