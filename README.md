@@ -71,6 +71,7 @@ Gerçek oyuncuyla, oyun koluyla ve telefonda denenmedi.
 - `v0.4.0`: her pistin kendi synthwave parçası var, Güneşi Kovala'nın da. Menüdeki sürüm yazısına dokununca hazır varlıkların kaynakları açılır.
 - `v0.4.1`: telefonda KAY (el freni) düğmesi. Dar ekranda düğmeler ve hız yazısı üst üste binmez.
 - `v0.4.2`: three.js oyunun kendi klasöründen yüklenir; oyun başka bir siteye bağlı kalmadan açılır.
+- `v0.5.0`: kısa ara sahneler: gün batımında liman yolu, son tur, güneşi kovalama ve yarışın sonları. Dokunuş ya da tuş hemen geçer; girişi menüdeki Hikâye düğmesi yeniden oynatır.
 
 ## Lisans
 

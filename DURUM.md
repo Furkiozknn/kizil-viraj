@@ -1,4 +1,4 @@
-# Kızıl Viraj (15. Yarış) — durum (22 Ara 2026, v0.4.2)
+# Kızıl Viraj (15. Yarış) — durum (22 Ara 2026, v0.5.0)
 
 v0.2.1: araba modelleri `model/` (Kenney CC0; `modelCar`, `boyaliDoku`; yüklenmezse kutu arabalar) ve müzik `muzik/ufuk.ogg` (CC0; açılamazsa eski üretilen döngü).
 
@@ -65,3 +65,11 @@ Tek `index.html`, three.js 0.160 (`three/` klasörü). Kısa ve hızlı arcade y
 
 ## v0.4.2 (23.12.2026)
 - Three.js oyunun kendi klasöründen yüklenir; oyun başka bir siteye bağlı kalmadan açılır.
+
+## Ara sahneler (23.12.2026)
+- `sahne.js` ortak katman (bantlar, alt yazı, geçme, bir kez kaydı); kareler `index.html` "ara sahneler" bölümünde, oyunun kendi pisti, araçları ve güneşiyle canlı çizilir. Giriş ilk BAŞLA'da ve menüdeki Hikâye'de; orta sahne tek kişide bir kez: son tura girerken, Güneşi Kovala'da ilk tur bitince. Kapanış: ilk madalya ve her yeni altın, Güneşi Kovala'da her yeni unvan; kaybetme yalnız ilk kez.
+- Gerçek yarış sahnede donar, görünen araçlar kopyadır; sonuç sahneden önce kaydedilir. Deneme: `__sahne.giris()`, `__sahne.orta(0|1)`, `__sahne.son('madalya'|'kayip'|'unvan'|'batti')`.
+- Kamera görüş uzaklığı 2600'den 3200'e çıktı: pistlerin güneşe bakan yerlerinde (yolun %13-20'si) gökyüzünde siyah delik görünüyordu.
+
+## v0.5.0 (23.12.2026)
+- Kısa ara sahneler: gün batımında liman yolu, son tur, güneşi kovalama ve yarışın sonları. Dokunuş ya da tuş hemen geçer; girişi menüdeki Hikâye düğmesi yeniden oynatır.

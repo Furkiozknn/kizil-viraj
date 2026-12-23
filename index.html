@@ -63,6 +63,7 @@
   #sayac { position:fixed; left:50%; top:38%; transform:translate(-50%,-50%); font-size:96px; font-weight:900; color:var(--metin); text-shadow:0 4px 20px rgba(0,0,0,.5); pointer-events:none; display:none; }
   #harita { position:fixed; right:12px; top:12px; width:150px; height:150px; pointer-events:none; display:none; opacity:.92; }
   #durak { z-index:5; }
+  .sahnede .hud, .sahnede #harita, .sahnede #gunes, .sahnede #sayac, .sahnede #dokun, .sahnede #tDur { visibility:hidden; }   /* ara sahnede gösterge yok, sahne bitince olduğu gibi döner */
   table.sonuc { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
   table.sonuc td { padding:6px 8px; border-bottom:1px solid rgba(255,244,230,.08); }
   table.sonuc tr.ben td { color:var(--vurgu); font-weight:700; }
@@ -107,6 +108,7 @@
     <button class="btn" id="bBasla">BAŞLA</button>
     <button class="btn ikincil" id="bKisi">Tek kişi</button>
     <button class="btn ikincil" id="bZor">Rakipler: Orta</button>
+    <button class="btn ikincil" id="hikaye">Hikâye</button>
     <button class="btn ikincil" id="bSes">Ses: Açık</button>
     <button class="btn ikincil" id="bMuz">Müzik: Açık</button>
   </div>
@@ -124,8 +126,9 @@
   <div class="altsira"><button class="btn" id="bTekrar">TEKRAR</button><button class="btn ikincil" id="bSonraki">Sonraki pist</button><button class="btn ikincil" id="bMenu2">Menü</button></div>
   <div class="ipucu" style="margin-top:10px"><kbd>R</kbd> tekrar · <kbd>Esc</kbd> menü</div>
 </div></div>
-<script src="ceviri.js?v=0.4.2"></script>
-<script src="ortak.js?v=0.4.2"></script>
+<script src="ceviri.js?v=0.5.0"></script>
+<script src="ortak.js?v=0.5.0"></script>
+<script src="sahne.js?v=0.5.0"></script>
 <script id="core">
 // ÇEKİRDEK: DOM yok. Pist, araç fiziği, tur sayımı, yapay zekâ, hayalet. Sabit adım (1/60 sn), belirlenimci.
 (function () {
@@ -577,7 +580,7 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(PAL.sis, 160, 1150);
-const cams = [new THREE.PerspectiveCamera(64, 16 / 9, 0.3, 2600), new THREE.PerspectiveCamera(64, 16 / 9, 0.3, 2600)];
+const cams = [new THREE.PerspectiveCamera(64, 16 / 9, 0.3, 3200), new THREE.PerspectiveCamera(64, 16 / 9, 0.3, 3200)];
 // toon basamakları
 const gm = new THREE.DataTexture(new Uint8Array([90, 90, 90, 255, 170, 170, 170, 255, 255, 255, 255, 255]), 3, 1, THREE.RGBAFormat);
 gm.minFilter = gm.magFilter = THREE.NearestFilter; gm.needsUpdate = true;
@@ -903,7 +906,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyR' && (state === 'race' || state === 'pause' || state === 'result')) startRace();
   if (e.code === 'KeyC' && state === 'race') { save.cam = (save.cam + 1) % 2; persist(); }
   if (e.code === 'KeyM') { save.muzik = !save.muzik; applyAudio(); refreshMenu(); }
-  if (e.code === 'Enter' && state === 'menu') startRace();
+  if (e.code === 'Enter' && state === 'menu') basla();
 });
 addEventListener('keyup', e => keys.delete(e.code));
 addEventListener('blur', () => { keys.clear(); if (state === 'race') pause(true); });
@@ -977,6 +980,7 @@ function gunesOlay(e, p) {
   if (e.t === 'tas') { note(p, 'GÜNEŞ TAŞI  ' + sn(e.sn), 'var(--turuncu)', 0.9); tone(1175, 0.2, 'sine', 0.16); for (let n = 0; n < 12; n++) emit(e.x, 1.2, e.z, (Math.random() - 0.5) * 9, 1 + Math.random() * 4, (Math.random() - 0.5) * 9, 0.5, 0.35, COL.kivilcim, 1, 0); return true; }
   if (e.t === 'drift') { hudEls[p].kay.textContent = 'KAYMA  ' + sn(e.sn); hudEls[p].kay.classList.add('on'); setTimeout(() => hudEls[p].kay.classList.remove('on'), 900); tone(660, 0.12, 'triangle', 0.12); tone(990, 0.18, 'triangle', 0.12, 0.08); return true; }
   if (e.t === 'hit') { if (e.sn) note(p, 'ÇARPTIN  ' + sn(e.sn), 'var(--kirmizi)', 0.9); return true; }
+  if (e.t === 'lap' && p === 0 && players === 1 && !BOT && e.lap === 1) ortaSahne = () => { if (Sahne.ilk('kizil-viraj', 'gece')) geceSahnesi(); };
   return e.t === 'lap';
 }
 function onEvents() {
@@ -997,6 +1001,7 @@ function onEvents() {
       if (!prev || e.time < prev) { save.best[key] = e.time; persist(); if (prev) { txt = 'REKOR! ' + C.fmtTime(e.time); col = 'var(--vurgu)'; } }
       else if (e.best) col = 'var(--yesil)';
       if (e.lap < race.laps) { note(p, txt, col); tone(e.best ? 784 : 587, 0.25, 'triangle', 0.14); if (e.lap === race.laps - 1) setTimeout(() => note(p, 'SON TUR', 'var(--turuncu)', 1.4), 1700); }
+      if (p === 0 && players === 1 && !BOT && e.lap === race.laps - 1) ortaSahne = () => { if (Sahne.ilk('kizil-viraj', 'sontur')) sonTurSahnesi(); };
     }
     if (e.t === 'ghost' && p === 0 && mode === 'sure') {
       const id = race.tr.def.id, cur = save.ghost[id];
@@ -1004,7 +1009,7 @@ function onEvents() {
     }
     if (e.t === 'finish') { note(p, players > 1 ? (e.place === 1 ? 'KAZANDIN!' : e.place + '. SIRADA BİTİRDİN') : 'BİTTİ', 'var(--vurgu)', 2.5); tone(523, 0.5, 'triangle', 0.15); tone(659, 0.5, 'triangle', 0.15, 0.1); tone(784, 0.7, 'triangle', 0.15, 0.2); }
   }
-  if (race.over && state === 'race' && !race._shown) { race._shown = true; setTimeout(showResult, 1800); }
+  if (race.over && state === 'race' && !race._shown) { race._shown = true; setTimeout(kapanis, 1800); }
 }
 function showResult() {
   if (state !== 'race' || !race) return;
@@ -1016,7 +1021,7 @@ function showResult() {
     const km = v => (v / 1000).toFixed(2).replace('.', ',') + ' km', satir = (a, b) => '<tr><td>' + a + '</td><td style="text-align:right"><b>' + b + '</b></td></tr>';
     $('sBas').textContent = km(m); $('sAlt').textContent = (eski && m > eski ? 'YENİ REKOR (eskisi ' + km(eski) + ') · ' : '') + 'Unvan: ' + u.ad + (u.sonraki ? ' · sıradaki ' + u.sonraki[1] + ' için ' + km(u.sonraki[0]) : '');
     $('sTab').innerHTML = satir('Güneşin arkasından', C.fmtTime(race.t)) + satir('Geçilen kapı', g.kapi - 1) + satir('Güneş taşı', g.tas) + satir('Kaymayla kazanılan güneş', g.kaymaSn.toFixed(1).replace('.', ',') + ' sn') + satir(players === 2 ? 'İki kişilik rekor' : 'Bu pistte rekorun', km(Math.max(m, eski)));
-    $('bSonraki').style.display = 'none'; show('sonuc'); return;
+    $('bSonraki').style.display = 'none'; show('sonuc'); return 0;
   }
   let medal = 0, alt = '';
   const best = Math.min(...me.laps);
@@ -1037,7 +1042,7 @@ function showResult() {
   const rows = race.order().map((c, k) => { const nm = c.idx < players ? (players > 1 ? 'Oyuncu ' + (c.idx + 1) : 'Sen') : AI_AD[(c.idx - players) % 3]; return `<tr class="${c.idx < players ? 'ben' : ''}"><td>${k + 1}.</td><td>${nm} <small style="color:var(--ikinci)">${c.spec.ad}</small></td><td>${c.done ? C.fmtTime(c.finishT) : 'tur ' + (c.lap + 1)}</td><td>en iyi ${C.fmtTime(c.laps.length ? Math.min(...c.laps) : null)}</td><td>kayma ${c.score}</td></tr>`; });
   $('sTab').innerHTML = rows.join('');
   $('bSonraki').style.display = ti < 2 && trackOpen(ti + 1) ? '' : 'none';
-  show('sonuc');
+  show('sonuc'); return medal;
 }
 
 // ---------- kamera ve kare ----------
@@ -1119,6 +1124,8 @@ function frame(now) {
   sky.material.uniforms.uT.value = (now * 0.01) % 100;
   if (AC) musicTick();
   const W = innerWidth, H = innerHeight;
+  if (state === 'sahne') Sahne.kare(dtr);
+  if (state === 'sahne') { renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H); renderer.render(scene, cams[0]); return; }   // araçları ve kamerayı sahnenin karesi yürüttü
   if (race && race.gunes && (state === 'race' || state === 'result')) gunesGoster(now);
   if (state === 'race' && race) {
     acc += dtr; let n = 0;
@@ -1126,7 +1133,7 @@ function frame(now) {
     if (n === 6) acc = 0;
     stepParts(dtr); updateCars(0, dtr); flushSkids();
     for (let p = 0; p < players; p++) { updateCam(p, dtr); if (AC) setEngine(p, race.cars[p], true); }
-    updateHud(); renderMap();
+    updateHud(); renderMap(); if (ortaSahne) { const f = ortaSahne; ortaSahne = null; f(); }
   } else if (race && (state === 'result' || state === 'pause')) {
     if (state === 'result') { race.step([]); stepParts(dtr); updateCars(0, dtr); flushSkids(); for (let p = 0; p < players; p++) updateCam(p, dtr); }
   } else menuCam(now / 1000, dtr);
@@ -1145,6 +1152,121 @@ function menuCam(t, dt) {
 function resize() { renderer.setSize(innerWidth, innerHeight, false); pMat.uniforms.uH.value = innerHeight * 0.5; if (race) layoutHud(); }
 addEventListener('resize', resize); resize();
 
+// ---------- ara sahneler: oyunun kendi pistleri, araçları, güneşi ve dumanı; yalnız kamera sahneye özel ----------
+let ortaSahne = null, sBir = 0, sSn = 0;   // ortaSahne: tur çizgisinde sıraya giren sahne; sBir, sSn: sahne yarışının adım birikimi ve süresi
+const yumus = k => { k = C.clamp(k, 0, 1); return k * k * (3 - 2 * k); }, ara = (a, b, k) => a + (b - a) * k, GUNAZ = Math.atan2(SUN.z, SUN.x);
+function nokta(s, d) {   // piste göre yer: s çizgiden metre, d sağa sapma
+  const tr = world.tr, f = ((s / tr.ds) % tr.N + tr.N) % tr.N, i = Math.floor(f) % tr.N, j = (i + 1) % tr.N, u = f - Math.floor(f), tx = ara(tr.tx[i], tr.tx[j], u), tz = ara(tr.tz[i], tr.tz[j], u);
+  return { x: ara(tr.x[i], tr.x[j], u) - tz * d, z: ara(tr.z[i], tr.z[j], u) + tx * d, h: Math.atan2(tz, tx) };
+}
+// yolun güneşe en doğru gittiği yer (m); kapi verilirse güneşe en dönük kapının sırası
+function guneseGiden(kapi) {
+  const tr = world.tr, sapma = i => { let t = 0; for (let j = -5; j <= 25; j += 5) { const k = (i + j + tr.N) % tr.N; t += Math.abs(C.wrapA(Math.atan2(tr.tz[k], tr.tx[k]) - GUNAZ)); } return t; };
+  let en = 0, b = 1e9; if (kapi) { for (let q = 1; q < 4; q++) { const v = sapma(Math.floor(q * tr.N / 4)); if (v < b) { b = v; en = q; } } return en; }
+  for (let i = 0; i < tr.N; i += 4) { const v = sapma(i); if (v < b) { b = v; en = i; } } return en * tr.ds;
+}
+const dik = () => innerWidth < innerHeight;
+function bak(a, y, h, hy, fov) {   // dik ekranda açı genişler, özne kadrajda kalır
+  const c = cams[0], q = shake[0] > 0 ? (Math.random() - 0.5) * shake[0] * 0.6 : 0; c.aspect = innerWidth / innerHeight; c.fov = c.aspect < 1 ? Math.min(84, fov * 1.5) : fov; c.updateProjectionMatrix();
+  c.position.set(a.x + q, y + q * 0.6, a.z); c.lookAt(h.x, hy, h.z);
+}
+const isik = k => { gunIsigi(k); farMat.opacity = Math.max(0, 0.75 - k) * 0.9; };
+const sil = () => { for (const m of cars3) scene.remove(m.g); if (ghostMesh) scene.remove(ghostMesh.g); cars3 = []; ghostMesh = null; };
+// sahne yarışı: [araç, renk, s, d, hız, sürücü]; gerçek yarış kenarda donmuş bekler
+function kur(liste) {
+  sil(); pL.fill(0); clearSkids(); sBir = sSn = 0; race = new C.Race({ track: C.TRACKS.indexOf(world.tr.def), cars: liste.map(q => ({ car: q[0], ctl: q[5] || 'ai', skill: 0.85 })), laps: 99, seed: 3 }); race.steps = 600;
+  race.cars.forEach((c, i) => { const [, , s, d, v] = liste[i], p = nokta(s, d); c.x = p.x; c.z = p.z; c.h = p.h; c.vf = v; const l = C.locate(race.tr, c.x, c.z, -1); c.li = l.i; c.s = c.prog = l.s; c.d = l.d; });
+  cars3 = liste.map(q => { const m = makeCar(q[0], PAL.araba[q[1]], false); m.g.add(new THREE.Mesh(farGeo, farMat)); scene.add(m.g); return m; });
+}
+function sur(dt, girdi) {
+  sBir = Math.min(sBir + dt, 0.1); while (sBir >= DT) { sBir -= DT; sSn += DT; race.step(girdi ? [girdi(race.cars[0], sSn)] : null); for (const c of race.cars) c.slowT = 0; }
+  updateCars(0, dt); stepParts(dt); flushSkids(); if (shake[0] > 0) shake[0] -= dt; if (AC && race.cars[0].ctl !== 'none') setEngine(0, race.cars[0], true);
+}
+function sahneAc(l, bitti, koru) {
+  const e = { race, cars3, ghost, ghostMesh, players, acc, k: gunK, far: farMat.opacity, kapi: world.gates.visible, tas: tasGrup.visible, sar: shake.slice(), ti: C.TRACKS.indexOf(world.tr.def), izP: skP.slice(), izA: skA.slice(), izN: skN }, gor = v => { for (const m of e.cars3) { m.g.visible = v; m.last = null; } if (e.ghostMesh) e.ghostMesh.g.visible = false; };
+  gor(false); cars3 = []; ghost = ghostMesh = null; players = 1; state = 'sahne'; show(null); document.body.classList.add('sahnede'); world.gates.visible = tasGrup.visible = false; shake[0] = 0;
+  setEngine(0, null, false); setEngine(1, null, false);
+  Sahne.oyna(l, { koru, bitti() {
+    sil(); pL.fill(0); clearSkids(); skP.set(e.izP); skA.set(e.izA); skN = e.izN; setEngine(0, null, false); document.body.classList.remove('sahnede'); if (world.tr !== C.TRACK_CACHE(e.ti)) buildWorld(e.ti);
+    race = e.race; cars3 = e.cars3; ghost = e.ghost; ghostMesh = e.ghostMesh; players = e.players; acc = e.acc; shake[0] = e.sar[0]; shake[1] = e.sar[1]; gor(true); gunIsigi(e.k); farMat.opacity = e.far; world.gates.visible = e.kapi; tasGrup.visible = e.tas; lastTick = performance.now(); bitti();
+  } });
+}
+
+function girisSahnesi(bitti) {
+  const hayalet = () => { ghostMesh = makeCar(0, 0, true); scene.add(ghostMesh.g); };
+  let s0 = 0; const ac = () => { if (world.tr !== C.TRACK_CACHE(0)) buildWorld(0); isik(1); };
+  sahneAc([
+    { sure: 3.6, yazi: 'Güneş batarken liman yolu yarışçılara kalır.', gir() { ac(); s0 = guneseGiden(); kur([[0, 0, s0 - 19, 1.5, 27]]); },
+      kare(k, t, dt) { sur(dt); const c = race.cars[0], a = nokta(s0 - 18 + t * 20 - (dik() ? 5 : 0), -3.2), g = dik() ? 0.15 : 0.4, u = dik() ? 12 : 30; bak(a, ara(0.8, 2.4, yumus(k)), { x: ara(c.x, a.x, g) + SUN.x * u, z: ara(c.z, a.z, g) + SUN.z * u }, ara(2.6, 3.6, k), 48); } },
+    { sure: 3.4, yazi: 'Rüzgâr, Kum ve Kor çizgide seni bekliyor.', gir() { kur([[1, 1, 3, -4.8, 0, 'none'], [0, 2, 6, 0, 0, 'none'], [2, 3, 3, 4.8, 0, 'none']]); for (const [f, w] of [[70, 0.1], [84, 1], [62, 1.9]]) tone(f, 0.75, 'sawtooth', 0.16, w, f * 1.9); },
+      kare(k, t, dt) { sur(dt); cars3.forEach((m, i) => { const gaz = Math.abs((t - 0.1 - [0, 0.9, 1.8][i]) - 0.4) < 0.4; m.body.position.y = (Math.random() - 0.5) * (gaz ? 0.05 : 0.012); if (gaz) { const c = race.cars[i]; emit(c.x - Math.cos(c.h) * 2.2, 0.4, c.z - Math.sin(c.h) * 2.2, -Math.cos(c.h) * 3, 0.8, -Math.sin(c.h) * 3, 0.9, 0.6, COL.duman, 0.4, 2); } });
+        const d = ara(8, -6, yumus(k)); bak(nokta(ara(16, 18.5, k) + (dik() ? 7 : 0), d), ara(0.7, 1.5, k), nokta(3, d * 0.2), 2.1, 46); } },
+    { sure: 3.5, yazi: 'Virajda el freniyle kay, çıkışta itişi kap.', gir() { kur([[0, 0, 0, 0, 28, 'human']]); const c = race.cars[0], tr = race.tr; c.x = tr.line.x[250]; c.z = tr.line.z[250]; c.h = Math.atan2(tr.tz[250], tr.tx[250]); c.li = 250; c.s = c.prog = 250 * tr.ds; },
+      kare(k, t, dt) { sur(t < dt * 1.5 ? 0.1 : dt, (c, n) => ({ t: 1, b: 0, s: n > 0.8 && n < 1.05 ? 0.7 : race.aiInput(c).s, h: n > 0.8 && n < 1.05 ? 1 : 0 }));
+        const c = race.cars[0], a = nokta(298 * race.tr.ds, -1.5), u = Math.hypot(c.x - a.x, c.z - a.z); bak(a, 1.1, { x: c.x, z: c.z }, 0.8, C.clamp(600 / u, 18, 50)); } },
+    { sure: 3.6, yazi: 'Asıl rakibin kendi hayaletin: en iyi turun.', gir() { kur([[0, 0, 1190, -1.5, 25]]); hayalet(); if (AC) { tone(880, 1.2, 'sine', 0.08, 0.5, 1320); tone(1320, 1.4, 'sine', 0.06, 0.9, 1760); } },
+      kare(k, t, dt) { sur(dt); const c = race.cars[0], h = nokta(c.s + ara(-7, 8.5, yumus(k)), c.d - 3.3), o = ara(-5, -2.5, k); ghostMesh.g.position.set(h.x, 0, h.z); ghostMesh.g.rotation.y = -h.h; ghostMesh.g.visible = true;
+        bak(nokta(c.s + o, c.d + ara(6.4, 7.6, k) + (dik() ? 1 : 0)), ara(1, 1.7, k), nokta(c.s + (dik() ? 1.8 : 3.5), c.d - 1.5), 1.1, 50); } },
+  ], bitti, 0.35);
+}
+function basla() { audioInit(); if (!BOT && Sahne.ilk('kizil-viraj', 'giris')) girisSahnesi(() => startRace()); else startRace(); }
+
+// orta sahneler tek kişide, tur çizgisinde (düz yolda) ve bir kez çıkar; görünen araçlar gerçek yarışın kopyasıdır, yarış olduğu yerde bekler
+function kopya() {
+  const r0 = race; kur(r0.cars.map((c, i) => [C.CARS.indexOf(c.spec), i, 0, 0, 0]));
+  r0.cars.forEach((c, i) => { const k = race.cars[i]; for (const a of ['x', 'z', 'h', 'vf', 'vl', 'r', 'st', 'li', 's', 'd', 'prog', 'lap', 'skill']) k[a] = c[a]; });
+}
+const surdur = () => { state = 'race'; };
+function sonTurSahnesi() {
+  const sira = race.order(), me = race.cars[0], n = sira.indexOf(me), ad = c => AI_AD[c.idx - 1];
+  sahneAc([{ sure: 3.4, yazi: mode === 'sure' ? 'Son tur. Geçmen gereken süre: ' + C.fmtTime(Math.min(...me.laps)) : n ? 'Son tur. Önünde ' + ad(sira[n - 1]) + ' var, yakala!' : 'Son tur. Öndesin, ' + ad(sira[1]) + ' ensende!', gir() { kopya(); tone(196, 0.9, 'sawtooth', 0.12, 0, 392); tone(784, 0.4, 'triangle', 0.12, 0.8); },
+    kare(k, t, dt) { sur(dt); const c = race.cars[0], q = yumus(k), f = c.h + ara(0.45, Math.PI, q), u = ara(6.4, 8.6, q); bak({ x: c.x + Math.cos(f) * u, z: c.z + Math.sin(f) * u }, ara(0.9, 2.9, q), { x: c.x + Math.cos(c.h) * ara(-1, 4, q), z: c.z + Math.sin(c.h) * ara(-1, 4, q) }, 1, 56); } }], surdur, 0.6);
+}
+function kapiKadraji(q, uzak, y, by) { const p = world.gates.children[q].position; world.gates.visible = true; world.gateM.forEach((m, i) => { m.opacity = i === q ? 1 : 0.28; }); bak({ x: p.x - SUN.x * uzak, z: p.z - SUN.z * uzak }, y, { x: p.x, z: p.z }, by, 50); }
+function geceSahnesi() {
+  const k0 = Math.max(gunK, 0.75), q = guneseGiden(true); let sn = 0;
+  sahneAc([
+    { sure: 3.4, yazi: 'Bir tur bitti. Her kapı güneşi daha az yükseltiyor.', gir() { kopya(); for (const m of cars3) m.g.visible = false; tone(392, 1.4, 'triangle', 0.13, 0, 330); tone(262, 2, 'triangle', 0.12, 0.6, 196); },
+      kare(k) { setEngine(0, null, false); isik(ara(k0, 0.2, yumus(k))); kapiKadraji(q, ara(36, 29, k), ara(2.2, 3, k), ara(7, 5.6, k)); } },
+    { sure: 3.4, yazi: 'Taşları topla, temiz kay: geceyi geciktir.', gir() { kopya(); tasGrup.visible = true; const c = race.cars[0]; sn = 0; tasGrup.children.forEach((o, i) => { const p = nokta(c.s + 26 + i * 24, c.d); o.visible = i < 5; o.position.set(p.x, 0, p.z); o.userData.s = c.s + 26 + i * 24; }); },
+      kare(k, t, dt) { isik(0.2); const c = race.cars[0]; sur(dt); tasGrup.children.forEach((o, i) => { if (!o.visible) return; o.children[0].rotation.y = o.children[1].rotation.y = t * 3; const e = Math.hypot(o.position.x - c.x, o.position.z - c.z); if (e < 3.4 || C.wrapA((c.s - o.userData.s) / race.tr.L * 6.2832) > 0) { o.visible = false; tone(1175, 0.2, 'sine', 0.14); for (let n = 0; n < 14; n++) emit(o.position.x, 1.2, o.position.z, (Math.random() - 0.5) * 9, 1 + Math.random() * 4, (Math.random() - 0.5) * 9, 0.5, 0.35, COL.kivilcim, 1, 0); } });
+        const a = nokta(c.s - ara(5.5, 8, k), c.d - ara(4.4, 1, yumus(k))); bak(a, ara(1, 2.8, k), nokta(c.s + 12, c.d), 0.9, 54); } },
+  ], surdur, 0.6);
+}
+
+// kapanış: ilk madalya ve her altın, Güneşi Kovala'da her yeni unvan; kaybetme yalnız ilk kez. Sonuç önce kaydedilir, sahne sonra oynar.
+function kapanis() {
+  if (state !== 'race' || !race) return; const id = race.tr.def.id, eski = save.medal[id] || 0, enU = Math.max(...C.TRACKS.map(t => C.unvan(save.gunes[t.id] || 0).k)), m = showResult(), ilk = ad => Sahne.ilk('kizil-viraj', ad);
+  if (players !== 1 || BOT) return;
+  if (mode === 'gunes') { const u = C.unvan(Math.round(race.gunes.mesafe)); if (u.k > enU) kapanisSahnesi('unvan', u.ad); else if (ilk('batti')) kapanisSahnesi('batti'); }
+  else if (m > eski ? ilk('madalya') || m === 3 : m === 0 && ilk('kayip')) kapanisSahnesi(m ? 'madalya' : 'kayip');
+}
+function kapanisSahnesi(tur, ek) {
+  const ci = save.arac, ti = C.TRACKS.indexOf(world.tr.def), tr = world.tr, st = state === 'race' ? 'race' : 'result', yaris = mode === 'yaris'; let s0 = 0, gecti = false, q = 0;
+  const son = () => { state = st; show(st === 'result' ? 'sonuc' : null); }, kiv = (p, n, h) => { for (let i = 0; i < n; i++) emit(p.x, h, p.z, (Math.random() - 0.5) * 9, 3 + Math.random() * 7, (Math.random() - 0.5) * 9, 0.7 + Math.random() * 0.7, 0.45, Math.random() < 0.5 ? COL.kivilcim : COL.alev, 1, 0); };
+  if (tur === 'madalya') sahneAc([
+    { sure: 3.4, yazi: 'Madalya senin. Güneş bu akşam sana batıyor.', gir() { isik(1); kur([[ci, 0, -46, 1, 27]]); [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.6, 'triangle', 0.14, 0.9 + i * 0.12)); },
+      kare(k, t, dt) { sur(dt); const c = race.cars[0]; if (!gecti && c.prog < tr.L / 2) { gecti = true; for (const g of [-1, 1]) kiv(nokta(0, g * (tr.half + 2)), 40, 6.5); shake[0] = 0.25; } const y = c.prog > tr.L / 2 ? c.prog - tr.L : c.prog, w = yumus((t - 1.2) / 1.2), a = nokta(11 + 4 * Math.log(1 + Math.exp((y - 20) / 4)), ara(-5.4, -2.6, w)); bak(a, ara(1, 1.6, k), { x: ara(tr.x[0], c.x, Math.max(0.35, w)), z: ara(tr.z[0], c.z, Math.max(0.35, w)) }, ara(3.2, 1.2, w), 50); } },
+    { sure: 3.4, yazi: ti < 2 && !save.medal[C.TRACKS[ti + 1].id] ? 'Şimdi sırada ' + C.TRACKS[ti + 1].ad + ' var.' : 'Şimdi geçecek tek rakibin kaldı: hayaletin.', gir() { s0 = guneseGiden(); kur([[ci, 0, s0 - 16, 0, 24]]); },
+      kare(k, t, dt) { sur(dt); const c = race.cars[0], w = yumus(k), p = nokta(Math.min(c.s, s0 + 52) - ara(5.5, 9, w), ara(2.6, 0, w)), g = dik() ? 0.1 : 0.45, u = dik() ? 5 : 14; bak(p, ara(1.1, 4.6, w), { x: ara(c.x, p.x, g) + SUN.x * u, z: ara(c.z, p.z, g) + SUN.z * u }, ara(3, 2.6, w), 50); } },
+  ], son, 0.6);
+  else if (tur === 'kayip') { let sv = 0; for (let i = 0, b = 0; i < tr.N; i += 2) { let e = 0; for (let j = -6; j <= 6; j++) e += tr.k[(i + j + tr.N) % tr.N]; if (Math.abs(e) > Math.abs(b)) { b = e; sv = i * tr.ds; q = Math.sign(e); } }
+    sahneAc([
+      { sure: 3.4, yazi: yaris ? 'Rakipler çizgiyi senden önce geçti.' : 'Bu turlar madalyaya yetmedi.', gir() { isik(0.7); kur([[ci, 0, 74, tr.half + 2.2, 0, 'none']].concat(yaris ? [[1, 1, 16, -2, 28], [0, 2, 0, 2, 28], [2, 3, -22, -1, 29]] : [])); if (!yaris) { ghostMesh = makeCar(ci, 0, true); scene.add(ghostMesh.g); } tone(196, 0.8, 'triangle', 0.14, 0, 147); tone(147, 1.2, 'triangle', 0.14, 0.7, 98); },
+        kare(k, t, dt) { sur(dt); const c = race.cars[0]; if (Math.random() < 0.4) emit(c.x + Math.cos(c.h) * 1.5, 0.9, c.z + Math.sin(c.h) * 1.5, Math.random() - 0.5, 1.3, Math.random() - 0.5, 1.4, 0.5, COL.duman, 0.3, 1.2);
+          if (ghostMesh) { const h = nokta(18 + t * 27, 0); ghostMesh.g.position.set(h.x, 0, h.z); ghostMesh.g.rotation.y = -h.h; ghostMesh.g.visible = true; } bak(nokta(ara(83, 81, k), tr.half + ara(3.4, 1.5, k)), ara(1, 1.5, k), dik() ? nokta(70, tr.half + 0.6) : nokta(66, tr.half * 0.55), 1, 50); } },
+      { sure: 3.6, yazi: 'Virajdan önce fren, çıkışta gaz. Bir daha!', gir() { isik(1); kur([[ci, 0, sv - 48, 0, 28]]); },
+        kare(k, t, dt) { sur(dt); const c = race.cars[0]; bak(nokta(sv + 16, -q * (tr.half + 3)), ara(8.5, 6, k), { x: c.x, z: c.z }, 0.8, ara(38, 50, k)); } },
+    ], son, 0.6); }
+  else sahneAc([
+    { sure: 3.6, yazi: tur === 'unvan' ? 'Güneş battı, sen hâlâ yoldaydın.' : 'Güneş battı. Geriye yalnız farların kaldı.', gir() { s0 = guneseGiden(); kur([[ci, 0, s0 - 30, 0, 24]]); tone(392, 0.8, 'triangle', 0.12, 0, 311); tone(196, 1.6, 'triangle', 0.12, 0.8); },
+      kare(k, t, dt) { isik(ara(0.5, 0, yumus(k * 1.3))); sur(dt); const c = race.cars[0]; bak(nokta(c.s - 7.5, c.d + ara(3.6, 1.2, k)), ara(1.2, 2.4, k), nokta(c.s + 16, c.d - ara(dik() ? 9 : 3, 0, k)), ara(2.4, 1.8, k), 52); } },
+    { sure: 3.6, yazi: tur === 'unvan' ? 'Yeni unvanın: ' + ek + '.' : 'Yarın yine batacak. Kapılara daha erken yetiş.', gir() { q = guneseGiden(true); gecti = false; kur([[ci, 0, q * tr.L / 4 - 34, 0, 22]]); },
+      kare(k, t, dt) { sur(dt); const c = race.cars[0]; if (!gecti && c.s > q * tr.L / 4) { gecti = true; for (const g of [-1, 1]) kiv(nokta(q * tr.L / 4, g * (tr.half + 1.2)), 30, 5); tone(587, 0.16, 'triangle', 0.14); tone(880, 0.4, 'triangle', 0.14, 0.09); } isik(ara(0.12, 0.7, yumus((t - 1.4) / 1.8))); kapiKadraji(q, ara(27, 32, k), ara(1.6, 3, k), ara(5, 6, k)); } },
+  ], son, 0.6);
+}
+window.__sahne = { giris: () => girisSahnesi(toMenu), orta: g => (g ? geceSahnesi() : sonTurSahnesi()), son: (t, e) => kapanisSahnesi(t || 'madalya', e) };
+
 // ---------- menü ----------
 function applyAudio() { if (master) master.gain.value = save.ses ? 0.8 : 0; if (musG) musG.gain.value = save.muzik ? 0.22 : 0; persist(); }
 function refreshMenu() {
@@ -1162,7 +1284,8 @@ function refreshMenu() {
   document.querySelectorAll('#araclar .sec').forEach(b => b.onclick = () => { const i = +b.dataset.i; if (!carOpen(i)) return; save.arac = i; persist(); refreshMenu(); });
 }
 document.querySelectorAll('#kipler .sec').forEach(b => b.onclick = () => { save.kip = b.dataset.kip; persist(); refreshMenu(); });
-$('bBasla').onclick = () => startRace();
+$('bBasla').onclick = () => basla();
+$('hikaye').onclick = () => { audioInit(); girisSahnesi(toMenu); };
 $('bZor').onclick = () => { save.zor = (save.zor + 1) % 3; persist(); refreshMenu(); };
 $('bKisi').onclick = () => { save.gunesKisi = 3 - save.gunesKisi; persist(); refreshMenu(); };
 $('bSes').onclick = () => { save.ses = !save.ses; audioInit(); applyAudio(); refreshMenu(); };
