@@ -63,7 +63,7 @@ Testler: `node test/core.test.mjs`
 ## Bilinen eksikler
 
 Prototip. Pistler düz (yükseklik yok), tuş atama yok, çevrimiçi yok.
-Gerçek oyuncuyla, oyun koluyla ve telefonda denenmedi.
+Android tablette denendi; gerçek oyuncuyla, oyun koluyla ve telefonda denenmedi.
 
 ## Sürüm
 
@@ -87,6 +87,7 @@ Gerçek oyuncuyla, oyun koluyla ve telefonda denenmedi.
 - `v0.9.0`: market açıldı: yarışlardan jeton, Güneşi Kovala'dan güneş taşı kazan; motor, lastik, nitro, güneş merceği, boya, renkli duman, egzoz alevi ve alt ışık al. Ürünlerin seviye kilidi ve sınırı var.
 - `v0.9.1`: market kilit yazıları sürücü seviyesini kendi adıyla söyler; İngilizcede tekil para adı düzeldi.
 - `v0.10.0`: market ürünleri standart, nadir, altın ve efsane diye ayrıldı; her kademenin kendi rozeti ve çerçevesi var. Altın varak artık parayla değil, üç pistte altın madalyayla açılır.
+- `v0.11.0`: telefon ve tablet için yeni düzen: BAŞLA hep görünür, düğmeler büyük, iki parmak birden çalışır, devam edince üçten geri sayar. Yarıda bırakılan Güneşi Kovala turunun kazancı kaydedilir. Tablette hız 60 kareye çıktı, müzik dosyası küçüldü, İngilizcede kalan yazılar çevrildi.
 
 ## Lisans
 

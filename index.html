@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Kızıl Viraj</title>
 <link rel="icon" href="data:,">
 <style>
@@ -11,8 +11,8 @@
   * { box-sizing:border-box; }
   html, body { margin:0; height:100%; overflow:hidden; background:var(--gece); color:var(--metin); font-family:'Segoe UI', system-ui, -apple-system, Roboto, sans-serif; user-select:none; -webkit-user-select:none; touch-action:none; }
   canvas#gl { position:fixed; inset:0; width:100%; height:100%; display:block; }
-  #gren { position:fixed; inset:-20px; pointer-events:none; opacity:.07; mix-blend-mode:overlay; background-size:160px 160px; }
-  .ekran { position:fixed; inset:0; display:none; align-items:center; justify-content:center; padding:16px; background:linear-gradient(180deg, rgba(30,22,50,.25), rgba(30,22,50,.70)); }
+  #gren { position:fixed; inset:-20px; pointer-events:none; opacity:.045; background-size:160px 160px; } /* karışım kipi yok: tam ekran overlay tablette hızı 60'tan 48'e düşürüyordu */
+  .ekran { position:fixed; inset:0; display:none; align-items:center; justify-content:center; padding:calc(16px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px)); background:linear-gradient(180deg, rgba(30,22,50,.25), rgba(30,22,50,.70)); }
   .ekran.on { display:flex; }
   .kutu { background:var(--panel); border:1px solid rgba(255,244,230,.14); border-radius:16px; padding:20px 24px; max-width:880px; width:100%; box-shadow:0 12px 40px rgba(0,0,0,.35); backdrop-filter:blur(3px); }
   h1 { margin:0; font-size:44px; letter-spacing:4px; font-weight:800; line-height:1; background:linear-gradient(180deg,#ffd166,#f08a5d 70%,#e8505b); -webkit-background-clip:text; background-clip:text; color:transparent; }
@@ -38,48 +38,68 @@
   /* oyun içi gösterge */
   .hud { position:fixed; left:0; right:0; pointer-events:none; display:none; }
   .hud.on { display:block; }
-  .hud .sol { position:absolute; left:14px; top:12px; font-size:13px; color:var(--ikinci); text-shadow:0 1px 3px rgba(0,0,0,.6); }
+  .hud .sol { position:absolute; left:calc(14px + env(safe-area-inset-left, 0px)); top:calc(12px + env(safe-area-inset-top, 0px)); font-size:13px; color:var(--ikinci); text-shadow:0 1px 3px rgba(0,0,0,.6); }
   .hud .sol b { color:var(--metin); font-size:22px; font-variant-numeric:tabular-nums; display:block; line-height:1.1; }
   .hud .sol span { font-variant-numeric:tabular-nums; }
-  .hud .sira-no { position:absolute; left:50%; top:10px; transform:translateX(-50%); font-size:34px; font-weight:800; text-shadow:0 2px 6px rgba(0,0,0,.6); }
+  .hud .sira-no { position:absolute; left:50%; top:calc(10px + env(safe-area-inset-top, 0px)); transform:translateX(-50%); font-size:34px; font-weight:800; text-shadow:0 2px 6px rgba(0,0,0,.6); }
   .hud .sira-no small { font-size:16px; color:var(--ikinci); }
-  .hud .fark { position:absolute; left:50%; top:52px; transform:translateX(-50%); font-size:16px; font-weight:700; font-variant-numeric:tabular-nums; text-shadow:0 1px 3px rgba(0,0,0,.7); }
-  .hud .hiz { position:absolute; right:16px; bottom:14px; text-align:right; text-shadow:0 2px 6px rgba(0,0,0,.6); }
+  .hud .fark { position:absolute; left:50%; top:calc(52px + env(safe-area-inset-top, 0px)); transform:translateX(-50%); font-size:16px; font-weight:700; font-variant-numeric:tabular-nums; text-shadow:0 1px 3px rgba(0,0,0,.7); }
+  .hud .hiz { position:absolute; right:calc(16px + env(safe-area-inset-right, 0px)); bottom:calc(14px + env(safe-area-inset-bottom, 0px)); text-align:right; text-shadow:0 2px 6px rgba(0,0,0,.6); }
   .hud .hiz b { font-size:44px; font-weight:800; font-variant-numeric:tabular-nums; line-height:1; }
   .hud .hiz small { font-size:13px; color:var(--ikinci); margin-left:4px; }
   .hud .itis { width:150px; height:6px; border-radius:3px; background:rgba(255,244,230,.15); margin:6px 0 0 auto; overflow:hidden; }
   .hud .itis i { display:block; height:100%; width:0; background:var(--vurgu); }
-  .hud .kayma { position:absolute; left:50%; bottom:22%; transform:translateX(-50%); font-weight:800; font-size:26px; letter-spacing:1px; color:var(--vurgu); text-shadow:0 2px 8px rgba(0,0,0,.6); opacity:0; transition:opacity .2s; white-space:nowrap; }
+  .hud .kayma { position:absolute; left:50%; bottom:22%; transform:translateX(-50%); font-weight:800; font-size:min(26px,6vw); letter-spacing:1px; color:var(--vurgu); text-shadow:0 2px 8px rgba(0,0,0,.6); opacity:0; transition:opacity .2s; white-space:nowrap; }
   .hud .kayma.on { opacity:1; }
-  .hud .not { position:absolute; left:50%; top:34%; transform:translateX(-50%); font-weight:800; font-size:30px; text-shadow:0 2px 10px rgba(0,0,0,.6); opacity:0; transition:opacity .25s; white-space:nowrap; }
+  .hud .not { position:absolute; left:50%; top:34%; transform:translateX(-50%); font-weight:800; font-size:min(30px,6.300vw); text-shadow:0 2px 10px rgba(0,0,0,.6); opacity:0; transition:opacity .25s; white-space:nowrap; }
   .hud .not.on { opacity:1; }
-  .hud .etiket { position:absolute; left:14px; bottom:12px; font-size:12px; font-weight:700; letter-spacing:2px; color:var(--ikinci); }
-  #gunes { position:fixed; left:50%; top:14px; transform:translateX(-50%); width:280px; text-align:center; pointer-events:none; display:none; text-shadow:0 1px 3px rgba(0,0,0,.7); }
+  .hud .etiket { position:absolute; left:calc(14px + env(safe-area-inset-left, 0px)); bottom:calc(12px + env(safe-area-inset-bottom, 0px)); font-size:12px; font-weight:700; letter-spacing:2px; color:var(--ikinci); }
+  #gunes { position:fixed; left:50%; top:calc(14px + env(safe-area-inset-top, 0px)); transform:translateX(-50%); width:280px; text-align:center; pointer-events:none; display:none; text-shadow:0 1px 3px rgba(0,0,0,.7); }
   #gunes .yol { position:relative; height:12px; border-radius:6px; background:rgba(30,22,50,.75); border:1px solid rgba(255,244,230,.3); }
   #gunes .yol i { position:absolute; left:0; top:0; bottom:0; border-radius:6px; background:linear-gradient(90deg,#e8505b,#f08a5d 45%,#ffd166); }
   #gunes .yol u { position:absolute; top:50%; width:24px; height:24px; margin:-12px 0 0 -12px; border-radius:50%; background:#ffd166; box-shadow:0 0 16px #f08a5d; }
   #gunes b { display:block; margin-top:8px; font-size:20px; font-variant-numeric:tabular-nums; }
   #gunes.az b { color:var(--kirmizi); } #gunes.az .yol u { background:#e8505b; }
   #sayac { position:fixed; left:50%; top:38%; transform:translate(-50%,-50%); font-size:96px; font-weight:900; color:var(--metin); text-shadow:0 4px 20px rgba(0,0,0,.5); pointer-events:none; display:none; }
-  #harita { position:fixed; right:12px; top:12px; width:150px; height:150px; pointer-events:none; display:none; opacity:.92; }
+  #harita { position:fixed; right:calc(12px + env(safe-area-inset-right, 0px)); top:calc(12px + env(safe-area-inset-top, 0px)); width:150px; height:150px; pointer-events:none; display:none; opacity:.92; }
   #durak { z-index:5; }
   .sahnede .hud, .sahnede #harita, .sahnede #gunes, .sahnede #sayac, .sahnede #dokun, .sahnede #tDur { visibility:hidden; }   /* ara sahnede gösterge yok, sahne bitince olduğu gibi döner */
   table.sonuc { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
   table.sonuc td { padding:6px 8px; border-bottom:1px solid rgba(255,244,230,.08); }
   table.sonuc tr.ben td { color:var(--vurgu); font-weight:700; }
-  #dokun { position:fixed; inset:auto 0 0 0; height:42%; display:none; pointer-events:none; }
+  #dokun { position:fixed; inset:auto env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); height:42%; display:none; pointer-events:none; }
   .dok #dokun.on { display:block; }
   @media (orientation:portrait) { #menu { padding-top:46px; align-items:flex-start; } #menu .kutu { max-height:100%; overflow:auto; } }   /* üst köşe dil ve ses düğmelerinin */
-  .dok .hud .hiz { right:auto; left:50%; bottom:10px; transform:translateX(-50%); text-align:center; }   /* sağ alt GAZ tuşunun */
+  .dok .hud .hiz { right:auto; left:50%; bottom:calc(10px + env(safe-area-inset-bottom, 0px)); transform:translateX(-50%); text-align:center; }   /* sağ alt GAZ tuşunun */
   .dok .hud .itis { margin:4px auto 0; }
-  .dok #dokun.on ~ #tDur { display:flex; } #tDur { position:fixed; left:14px; top:84px; width:46px; height:46px; border-radius:50%; background:rgba(20,10,24,.45); border:2px solid rgba(255,244,230,.35); display:none; align-items:center; justify-content:center; gap:5px; z-index:4; touch-action:none; } #tDur i { width:5px; height:17px; border-radius:2px; background:rgba(255,244,230,.9); }
+  .dok #dokun.on ~ #tDur { display:flex; } #tDur { position:fixed; left:calc(14px + env(safe-area-inset-left, 0px)); top:calc(84px + env(safe-area-inset-top, 0px)); width:50px; height:50px; border-radius:50%; background:rgba(20,10,24,.45); border:2px solid rgba(255,244,230,.35); display:none; align-items:center; justify-content:center; gap:5px; z-index:4; touch-action:none; } #tDur i { width:5px; height:17px; border-radius:2px; background:rgba(255,244,230,.9); }
   #dokun #tNit { display:none; } #dokun.nit #tNit { display:flex; border-color:var(--vurgu); color:var(--vurgu); }
-  #dokun div { position:absolute; bottom:18px; width:86px; height:86px; border-radius:50%; background:rgba(255,244,230,.12); border:2px solid rgba(255,244,230,.25); display:flex; align-items:center; justify-content:center; font-size:26px; font-weight:800; pointer-events:auto; }
-  @media (max-width:424px) { #dokun { --d:min(86px, calc((100vw - 64px) / 4)); } #dokun div { width:var(--d); height:var(--d); } #dokun #tSol { left:16px !important; } #dokun #tSag { left:calc(24px + var(--d)) !important; } #dokun #tGaz { right:16px !important; } #dokun #tFren { right:calc(24px + var(--d)) !important; } #dokun #tEl { right:calc(20px + var(--d) / 2) !important; } #dokun #tNit { right:calc(28px + var(--d) * 1.5) !important; } .dok .hud .hiz { left:22%; bottom:calc(min(86px, (100vw - 64px) / 4) + 32px); } }   /* dar ekranda ok ile FREN çakışmasın */
+  #dokun div { position:absolute; bottom:18px; width:86px; height:86px; border-radius:50%; background:rgba(255,244,230,.12); border:2px solid rgba(255,244,230,.25); display:flex; align-items:center; justify-content:center; font-size:26px; font-weight:800; pointer-events:auto; touch-action:none; } #dokun div.bas { background:rgba(255,244,230,.36); border-color:rgba(255,244,230,.7); }
+  @media (max-width:424px) { #dokun { --d:min(86px, calc((100vw - 64px) / 4)); } #dokun div { width:var(--d); height:var(--d); } #dokun #tSol { left:16px !important; } #dokun #tSag { left:calc(24px + var(--d)) !important; } #dokun #tGaz { right:16px !important; } #dokun #tFren { right:calc(24px + var(--d)) !important; } #dokun #tEl { right:calc(20px + var(--d) / 2) !important; } #dokun #tNit { right:calc(28px + var(--d) * 1.5) !important; } .dok .hud .hiz { left:22%; bottom:calc(min(86px, (100vw - 64px) / 4) + 32px + env(safe-area-inset-bottom, 0px)); } }   /* dar ekranda ok ile FREN çakışmasın */
   @media (max-height:600px) { .kutu { padding:14px 18px; } h1 { font-size:34px; } .alt { margin:4px 0 8px; } h3 { margin:8px 0 6px; } .sec { padding:7px 10px; } .sec b { font-size:15px; } .btn { padding:10px 18px; font-size:16px; } .altsira { margin-top:10px; } .hud .hiz b { font-size:34px; } .hud .sira-no { font-size:28px; } #sayac { font-size:72px; } #harita { width:118px; height:118px; } }
   @media (max-height:600px) { .ekran { padding:8px 16px; } .kutu { max-height:100%; overflow:auto; padding:8px 18px; } h3 { margin:6px 0 4px; } .altsira { margin-top:8px; } #ipucu { margin-top:8px !important; } #araclar small { margin-top:2px !important; } }
   @media (max-height:430px) { .alt { display:none; } h1 { font-size:24px !important; } h3 { margin:5px 0 3px; font-size:10px; } .sec { padding:4px 8px; } .sec b { font-size:13px; } .sec small { font-size:10px; } #araclar .sec small:nth-of-type(n+2), #araclar .bar { display:none; } .btn { padding:7px 12px; font-size:13px; } .altsira { margin-top:6px; gap:6px; } #ipucu { margin-top:6px !important; font-size:11px; } #gunes { width:200px; top:10px; } #gunes b { font-size:15px; margin-top:6px; } }
   @media (max-width:700px) { .sec { min-width:96px; } h1 { font-size:32px; } }
+  /* Parmakla oynanırken: iki kişilik kipler gizli (klavye ister), düğmeler en az 48 piksel, menüde BAŞLA hep görünür */
+  .dok #kipler [data-kip="iki"], .dok #bKisi { display:none !important; }
+  .dok .kutu { max-height:100%; overflow:hidden auto; touch-action:pan-y; overscroll-behavior:contain; scrollbar-width:none; } .dok .btn { min-height:48px; padding:8px 18px; font-size:16px; } .dok .sec { min-height:48px; } .dok .sec b { font-size:16px; } .dok .sec small, .dok .ipucu { font-size:13px; }
+  .dok #menu { padding-top:calc(10px + env(safe-area-inset-top, 0px)); padding-bottom:calc(10px + env(safe-area-inset-bottom, 0px)); } .dok #menu .kutu { display:flex; flex-direction:column; overflow:hidden; padding:12px 16px; } .dok #menu h1 { min-height:48px; display:flex; align-items:center; margin-right:60px; font-size:min(34px,7vw); letter-spacing:2px; white-space:nowrap; }
+  .dok #menu .kay { flex:1 1 auto; min-height:0; overflow:hidden auto; touch-action:pan-y; overscroll-behavior:contain; scrollbar-width:none; } .dok #menu .alt { margin:4px 0 0; } .dok #menu .sira { gap:8px; }
+  #mAlt { display:none; } .dok #mAlt { display:flex; gap:10px; margin:10px 0 0; flex-wrap:nowrap; } #mAlt .btn { flex:1; line-height:1.2; letter-spacing:.3px; padding:8px 10px; } #mAlt #bBasla { flex:1.300; font-size:20px; }
+  .dok .hud .sol { left:calc(8px + env(safe-area-inset-left, 0px)); top:calc(8px + env(safe-area-inset-top, 0px)); padding:5px 10px 6px; border-radius:12px; background:rgba(30,22,50,.5); } .dok #tDur { top:calc(88px + env(safe-area-inset-top, 0px)); left:calc(10px + env(safe-area-inset-left, 0px)); }
+  .dok.bitis .hud, .dok.bitis #harita, .dok.bitis #gunes, .dok.bitis #dokun, .dok.bitis #tDur, .dok.ara #dokun, .dok.ara #tDur { visibility:hidden; }
+  .dok.bitis #sonuc { padding-bottom:calc(66px + env(safe-area-inset-bottom, 0px)); }   /* altta paylaşma düğmesinin yeri */
+  @media (max-height:480px) and (min-width:561px) {   /* yatay telefon: solda seçimler, sağda ayar, BAŞLA ve Market */
+    .dok #menu .kutu { display:grid; grid-template:auto minmax(0,1fr) / minmax(0,1fr) 176px; column-gap:16px; height:100%; } .dok #menu h1 { grid-column:1; min-height:34px; margin:0 0 4px; } .dok #menu .kay { grid-column:1; }
+    .dok #mAlt { grid-column:2; grid-row:1 / span 2; flex-direction:column; flex-wrap:nowrap; align-items:stretch; justify-content:flex-end; } .dok #mAlt .btn { flex:none; } .dok #mAlt #bBasla { flex:none; min-height:64px; order:2; }
+    .dok.bitis #sonuc { padding-bottom:calc(10px + env(safe-area-inset-bottom, 0px)); } .dok #sonuc table.sonuc td { padding:3px 8px; }
+  }
+  @media (max-width:560px) {   /* dar ekran: harita küçülür, güneş göstergesi yazının üstüne geçer */
+    .dok #harita { width:104px; height:104px; } .dok .hud .fark { top:calc(92px + env(safe-area-inset-top, 0px)); }
+    .dok.gk #gunes { left:calc(14px + env(safe-area-inset-left, 0px)); transform:none; width:calc(100vw - 152px); text-align:left; } .dok.gk #gunes b { margin-top:6px; font-size:18px; } .dok.gk .hud .sol { top:calc(62px + env(safe-area-inset-top, 0px)); } .dok.gk #tDur { top:calc(142px + env(safe-area-inset-top, 0px)); }
+  }
+  @media (min-width:700px) and (min-height:700px) { .dok .ekran .kutu { zoom:1.25; } .dok #harita { width:180px; height:180px; } .dok .hud .sol { font-size:16px; } .dok .hud .sol b { font-size:28px; } .dok #tDur { top:calc(108px + env(safe-area-inset-top, 0px)); width:58px; height:58px; } }
+  #err { position:fixed; left:50%; bottom:calc(16px + env(safe-area-inset-bottom, 0px)); transform:translateX(-50%); box-sizing:border-box; width:min(420px, calc(100vw - 32px)); background:#2b2150; color:#fff; border:2px solid var(--vurgu); border-radius:14px; font-size:15px; line-height:1.4; text-align:center; padding:12px 16px; display:none; z-index:70; cursor:pointer; }
 </style>
 <script type="importmap">{ "imports": { "three": "./three/three.module.min.js", "three/addons/": "./three/addons/" } }</script>
 </head>
@@ -95,6 +115,7 @@
 <div id="tDur" title="Duraklat"><i></i><i></i></div>
 <div id="menu" class="ekran on"><div class="kutu">
   <h1>KIZIL VİRAJ</h1>
+  <div class="kay">
   <div class="alt">Gün batımında kısa ve hızlı turlar. Kay, çizgini bul, kendi hayaletini geç.</div>
   <h3>Kip</h3>
   <div class="sira" id="kipler">
@@ -105,7 +126,7 @@
   </div>
   <h3>Pist</h3><div class="sira" id="pistler"></div>
   <h3>Araç</h3><div class="sira" id="araclar"></div>
-  <div class="altsira">
+  <div class="altsira" id="mSira">
     <button class="btn" id="bBasla">BAŞLA</button>
     <button class="btn ikincil" id="bKisi">Tek kişi</button>
     <button class="btn ikincil" id="bZor">Rakipler: Orta</button>
@@ -115,6 +136,8 @@
     <button class="btn ikincil" id="bMuz">Müzik: Açık</button>
   </div>
   <div class="ipucu" id="ipucu" style="margin-top:12px"></div>
+  </div>
+  <div class="altsira" id="mAlt"></div>
 </div></div>
 <div id="durak" class="ekran"><div class="kutu" style="max-width:420px;text-align:center">
   <h1 style="font-size:34px">DURAKLADI</h1>
@@ -127,12 +150,13 @@
   <table class="sonuc" id="sTab"></table>
   <div class="ipucu" id="sOdul" style="margin-top:10px;font-size:14px;color:var(--vurgu)"></div>
   <div class="altsira"><button class="btn" id="bTekrar">TEKRAR</button><button class="btn ikincil" id="bSonraki">Sonraki pist</button><button class="btn ikincil" id="bMarket2">Market</button><button class="btn ikincil" id="bMenu2">Menü</button></div>
-  <div class="ipucu" style="margin-top:10px"><kbd>R</kbd> tekrar · <kbd>Esc</kbd> menü</div>
+  <div class="ipucu kl" style="margin-top:10px"><kbd>R</kbd> tekrar · <kbd>Esc</kbd> menü</div>
 </div></div>
-<script src="ceviri.js?v=0.10.0"></script>
-<script src="ortak.js?v=0.10.0"></script>
-<script src="sahne.js?v=0.10.0"></script>
-<script src="market.js?v=0.10.0"></script>
+<div id="err" role="alert"></div>
+<script src="ceviri.js?v=0.11.0"></script>
+<script src="ortak.js?v=0.11.0"></script>
+<script src="sahne.js?v=0.11.0"></script>
+<script src="market.js?v=0.11.0"></script>
 <script id="core">
 // ÇEKİRDEK: DOM yok. Pist, araç fiziği, tur sayımı, yapay zekâ, hayalet. Sabit adım (1/60 sn), belirlenimci.
 (function () {
@@ -546,7 +570,21 @@ function keySteer(cur, dir) {
 const SKILLS = [[0.56, 0.61, 0.66], [0.7, 0.74, 0.78], [0.85, 0.9, 0.95]];
 function fmtTime(t) { if (t == null || !isFinite(t)) return '–:––.–'; const m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(2); }
 
-globalThis.Core = { GUNES, UNVAN, unvan, SKILLS, keySteer, DT, LAPS, TRACKS, CARS, buildTrack, locate, trackSelfCheck, TRACK_CACHE, Car, Race, ghostAt, medals, fmtTime, mulberry32, clamp, wrapA };
+/* ---------- Çözünürlük ---------- */
+// Saniyede bir kare hızına bakar. Yoğun ekranda keskin başlar; 1'in üstünde 52, altında 42 karenin altına inince düşürür, akıcıysa yükseltir.
+// Yükseltip tutunamadıkça bir dahaki denemeyi iki kat geciktirir. Düşürmek üç kez işe yaramazsa (pil tasarrufu gibi sabit kare hızı) 1'de bırakır.
+function Olcek(taban, ilk) { this.taban = taban; this.o = clamp(ilk || taban, 0.5, taban); this.iyi = 0; this.kotu = 0; this.bekle = 4; this.bosa = 0; this.once = 0; this.sabit = false; }
+Olcek.prototype.kare = function (fps) {   // ölçek değiştiyse true
+  const o = this.o;
+  if (fps >= 57) { this.kotu = 0; this.sabit = false; if (o >= this.taban || ++this.iyi < this.bekle) return false; this.iyi = 0; this.o = Math.min(this.taban, o * 1.12); return true; }
+  this.iyi = 0;
+  if (fps >= (o > 1.001 ? 52 : 42) || this.sabit || o <= 0.5) { this.kotu = 0; return false; }
+  if (++this.kotu < (fps < 42 ? 1 : 2)) return false;
+  this.kotu = 0; this.bosa = this.once && fps < this.once * 1.06 ? this.bosa + 1 : 0; this.once = fps; this.bekle = Math.min(128, this.bekle * 2);
+  if (this.bosa >= 3) { this.sabit = true; this.bosa = 0; this.once = 0; this.o = Math.min(1, this.taban); } else this.o = Math.max(0.5, o * clamp(Math.sqrt(fps / 58), 0.6, 0.88));
+  return this.o !== o;
+};
+globalThis.Core = { Olcek, GUNES, UNVAN, unvan, SKILLS, keySteer, DT, LAPS, TRACKS, CARS, buildTrack, locate, trackSelfCheck, TRACK_CACHE, Car, Race, ghostAt, medals, fmtTime, mulberry32, clamp, wrapA };
 })();
 </script>
 <script type="module">
@@ -567,6 +605,16 @@ const PAL = {
 };
 const AI_AD = ['Rüzgâr', 'Kum', 'Kor'];
 const $ = id => document.getElementById(id);
+// Oyuncuya sade ileti; ham hata yalnız konsola ve __errs listesine gider
+const hataKaydi = m => { (window.__errs = window.__errs || []).push(m); console.error(m); };
+let hataT = 0;
+function hataYaz(m, kalici) {
+  const e = $('err'); clearTimeout(hataT); e.textContent = m; e.style.display = 'block'; e.onclick = () => { if (kalici) location.reload(); else e.style.display = 'none'; };
+  if (!kalici) hataT = setTimeout(() => { e.style.display = 'none'; }, 9000);
+}
+window.addEventListener('error', e => { hataKaydi(e.message + ' @' + e.lineno); if (e.lineno) hataYaz('Küçük bir aksaklık oldu. Oyun takılırsa kapatıp yeniden aç.'); });
+window.addEventListener('unhandledrejection', e => hataKaydi('' + e.reason));
+const acilmadi = e => { hataKaydi('' + e); hataYaz('Oyun açılamadı. Yeniden denemek için buraya dokun.', true); };
 const BOT = /[?&]bot=1/.test(location.search);
 // ---------- kayıt ----------
 const KEY = 'kizil-viraj-1';
@@ -581,8 +629,10 @@ const b64ToF32 = s => { const bin = atob(s), b = new Uint8Array(bin.length); for
 
 // ---------- çizim ----------
 const canvas = $('gl');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); } catch (e) { acilmadi(e); throw e; }
+let sonOlcek = 0; try { sonOlcek = parseFloat(localStorage.getItem('fo_kizil-viraj_olcek')) || 0; } catch (e) { /* saklanamazsa her açılışta yeniden bulunur */ }
+const olcek = new C.Olcek(Math.min(window.devicePixelRatio || 1, 2), sonOlcek); renderer.setPixelRatio(olcek.o);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(PAL.sis, 160, 1150);
@@ -976,7 +1026,7 @@ function kayitYukle() {
 }
 function carpma(v) { const b = kayit.carpma; if (!b) return false; const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = b; s.playbackRate.value = 0.85 + Math.random() * 0.3; g.gain.value = v; s.connect(g); g.connect(sfxG); s.start(); return true; }
 function audioInit() {
-  if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
+  if (AC) { if (AC.state === 'suspended' && save.ses) AC.resume(); return; }
   const K = window.AudioContext || window.webkitAudioContext; if (!K) return;
   AC = new K(); master = AC.createGain(); master.gain.value = save.ses ? 0.8 : 0; master.connect(Ortak.ses(AC));
   sfxG = AC.createGain(); sfxG.gain.value = 0.9; sfxG.connect(master); musG = AC.createGain(); musG.gain.value = save.muzik ? 0.22 : 0; musG.connect(master);
@@ -1032,15 +1082,17 @@ addEventListener('keydown', e => {
   if (e.repeat && !['KeyW', 'KeyS', 'KeyA', 'KeyD'].includes(e.code)) { if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault(); return; }
   keys.add(e.code); audioInit();
   if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault();
-  if (e.code === 'Escape') { if (state === 'race') pause(true); else if (state === 'pause') pause(false); else if (state === 'result') toMenu(); }
-  if (e.code === 'KeyR' && (state === 'race' || state === 'pause' || state === 'result')) startRace();
+  if (e.code === 'Escape') { if (state === 'race') pause(true); else if (state === 'pause') pause(false); else if (state === 'sayim') pause(true); else if (state === 'result') toMenu(); }
+  if (e.code === 'KeyR' && (state === 'race' || state === 'pause' || state === 'sayim' || state === 'result')) startRace();
   if (e.code === 'KeyN' && state === 'race') nitro();
   if (e.code === 'KeyC' && state === 'race') { save.cam = (save.cam + 1) % 2; persist(); }
   if (e.code === 'KeyM') { save.muzik = !save.muzik; applyAudio(); refreshMenu(); }
   if (e.code === 'Enter' && state === 'menu') basla();
 });
 addEventListener('keyup', e => keys.delete(e.code));
-addEventListener('blur', () => { keys.clear(); if (state === 'race') pause(true); });
+addEventListener('blur', () => { keys.clear(); pause(true); });
+// uygulama arka planda kapatılabilir: yarış durur, Güneşi Kovala'nın kazancı o ana kadar kayda geçer
+document.addEventListener('visibilitychange', () => { if (document.hidden) { keys.clear(); pause(true); kismi(); persist(); } });
 const any = list => list.some(k => keys.has(k));
 function readPad(i) { const ps = navigator.getGamepads ? navigator.getGamepads() : []; const p = ps && ps[i]; if (!p || !p.connected) return null; const ax = p.axes[0] || 0; const b = k => p.buttons[k] && (p.buttons[k].value || (p.buttons[k].pressed ? 1 : 0)); return { s: Math.abs(ax) > 0.12 ? ax : (b(15) ? 1 : 0) - (b(14) ? 1 : 0), t: Math.max(b(7) || 0, b(0) ? 1 : 0), b: Math.max(b(6) || 0, b(1) ? 1 : 0), h: b(2) || b(5) ? 1 : 0 }; }
 function inputFor(p, n) {
@@ -1055,9 +1107,24 @@ function inputFor(p, n) {
   return inp;
 }
 // dokunmatik
+// Her parmak kendi kimliğiyle izlenir ve en yakın düğmeye basar: < ile > arasında kaydırılabilir, GAZ ile KAY'ın arasına koyunca ikisi birden basılır.
+const dokunan = new Map(), TUSLAR = { sol: 'tSol', sag: 'tSag', gaz: 'tGaz', fren: 'tFren', el: 'tEl' }; let tusYer = null;
+function dokunHesap() {
+  if (dokunan.size && !tusYer) { tusYer = {}; for (const k in TUSLAR) { const r = $(TUSLAR[k]).getBoundingClientRect(); tusYer[k] = { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2 }; } }
+  const b = { sol: false, sag: false, gaz: false, fren: false, el: false };
+  for (const p of dokunan.values()) {
+    const u = k => Math.hypot(p.x - tusYer[k].x, p.y - tusYer[k].y) / (tusYer[k].r || 1);
+    if (p.x < innerWidth / 2) { const k = u('sol') < u('sag') ? 'sol' : 'sag'; if (u(k) < 2) b[k] = true; }
+    else { const k = u('gaz') < u('fren') ? 'gaz' : 'fren'; if (u('el') < 1.25) b.el = true; if (u(k) < (b.el ? 1.25 : 1.6)) b[k] = true; }
+  }
+  for (const k in b) if (touch[k] !== b[k]) { touch[k] = b[k]; $(TUSLAR[k]).classList.toggle('bas', b[k]); }
+}
 if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
-  const bind = (id, k) => { const el = $(id); el.addEventListener('pointerdown', e => { touch[k] = true; audioInit(); e.preventDefault(); }); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(ev, () => { touch[k] = false; }); };
-  bind('tSol', 'sol'); bind('tSag', 'sag'); bind('tGaz', 'gaz'); bind('tFren', 'fren'); bind('tEl', 'el'); $('tNit').addEventListener('pointerdown', e => { e.preventDefault(); nitro(); }); window.__touch = true;
+  window.__touch = true;
+  addEventListener('pointerdown', e => { if (state !== 'race' || players > 1 || e.pointerType === 'mouse' && !$('dokun').contains(e.target) || e.target.closest && e.target.closest('#tNit,#tDur,.ortak')) return; audioInit(); dokunan.set(e.pointerId, { x: e.clientX, y: e.clientY }); dokunHesap(); });
+  addEventListener('pointermove', e => { const p = dokunan.get(e.pointerId); if (p) { p.x = e.clientX; p.y = e.clientY; dokunHesap(); } });
+  for (const ad of ['pointerup', 'pointercancel']) addEventListener(ad, e => { if (dokunan.delete(e.pointerId)) dokunHesap(); });
+  $('tNit').addEventListener('pointerdown', e => { e.preventDefault(); nitro(); });
 }
 
 function nitro() { if (state !== 'race' || !race || !race.nitroAc(0)) return; if (!BOT) Market.kullan('nitro'); $('dokun').classList.remove('nit'); hudEls[0].et.textContent = ''; note(0, 'NİTRO!', 'var(--vurgu)', 1); tone(220, 0.7, 'sawtooth', 0.1, 0, 880); }
@@ -1072,8 +1139,8 @@ function loadGhost(ti) {
     return { pts, time: gd.t, car: gd.c, prog }; } catch (e) { return null; }
 }
 function startRace() {
-  audioInit();
-  const ti = save.pist, ci = save.arac; mode = save.kip; parcaCal(mode === 'gunes' ? 'no-gravity' : ['far-beyond', 'out-of-the-orbit', 'ufuk'][ti % 3]); players = mode === 'iki' || (mode === 'gunes' && save.gunesKisi === 2) ? 2 : 1;
+  audioInit(); kismi(); dokunan.clear(); dokunHesap(); $('sayac').style.display = 'none'; if (Ortak.dok && save.kip === 'iki') save.kip = 'yaris';   // iki kişilik kip klavye ister
+  const ti = save.pist, ci = save.arac; mode = save.kip; parcaCal(mode === 'gunes' ? 'no-gravity' : ['far-beyond', 'out-of-the-orbit', 'ufuk'][ti % 3]); players = mode === 'iki' || (mode === 'gunes' && save.gunesKisi === 2 && !Ortak.dok) ? 2 : 1;
   const guclu = players === 1 && (mode === 'yaris' || mode === 'gunes'), list = [{ car: ci, ctl: 'human' }];
   if (guclu) { const n = Market.sahip; if (n('motor') || n('lastik') || n('itis')) list[0].guc = { P: 1 + 0.04 * n('motor'), mu: 1 + 0.03 * n('lastik'), itis: 1 + 0.15 * n('itis') }; if (Market.hazir('nitro')) list[0].nitro = 1; }
   const mercek = guclu && mode === 'gunes' && !BOT && Market.kullan('mercek') ? 6 : 0;
@@ -1091,9 +1158,9 @@ function startRace() {
   clearSkids(); pL.fill(0);
   camS = race.cars.slice(0, players).map(c => ({ x: c.x - Math.cos(c.h) * 9, y: 4, z: c.z - Math.sin(c.h) * 9, yaw: c.h, fov: 64 }));
   for (let p = 0; p < 2; p++) { hudEls[p].root.classList.toggle('on', p < players); hudEls[p].et.textContent = players > 1 ? (p === 0 ? 'OYUNCU 1 · WASD + BOŞLUK' : 'OYUNCU 2 · OKLAR + SAĞ SHIFT') : list[0].nitro && !Ortak.dok ? 'N · NİTRO HAZIR' : ''; hudEls[p].fark.textContent = ''; hudEls[p].kay.classList.remove('on'); hudEls[p].not.classList.remove('on'); }
-  layoutHud();
+  layoutHud(); document.body.classList.toggle('gk', mode === 'gunes');
   steerS[0] = steerS[1] = 0;
-  $('harita').style.display = 'block'; $('dokun').classList.toggle('on', !!window.__touch && players === 1);
+  $('harita').style.display = 'block'; $('dokun').classList.toggle('on', !!window.__touch && players === 1); tusYer = null;
   $('dokun').classList.toggle('nit', !!list[0].nitro); if (mercek) setTimeout(() => note(0, 'GÜNEŞ MERCEĞİ  +6 sn güneş', 'var(--turuncu)', 2), 60);
   show(null); state = 'race'; acc = 0; lastTick = performance.now();
   window.__race = race;
@@ -1103,9 +1170,26 @@ function layoutHud() {
   if (players === 2) { hudEls[0].root.style.top = '0px'; hudEls[0].root.style.height = (h / 2) + 'px'; hudEls[1].root.style.top = (h / 2) + 'px'; hudEls[1].root.style.height = (h / 2) + 'px'; }
   else { hudEls[0].root.style.top = '0px'; hudEls[0].root.style.height = h + 'px'; }
 }
-function show(id) { for (const e of ['menu', 'durak', 'sonuc']) $(e).classList.toggle('on', e === id); }
-function pause(on) { if (on && state === 'race') { state = 'pause'; show('durak'); setEngine(0, null, false); setEngine(1, null, false); } else if (!on && state === 'pause') { state = 'race'; show(null); lastTick = performance.now(); } }
-function toMenu() { state = 'menu'; show('menu'); gunIsigi(1); world.gates.visible = tasGrup.visible = false; $('gunes').style.display = 'none'; for (const h of hudEls) h.root.classList.remove('on'); $('harita').style.display = 'none'; $('sayac').style.display = 'none'; $('dokun').classList.remove('on'); setEngine(0, null, false); setEngine(1, null, false); refreshMenu(); }
+function show(id) { for (const e of ['menu', 'durak', 'sonuc']) $(e).classList.toggle('on', e === id); document.body.classList.toggle('bitis', id === 'sonuc'); document.body.classList.toggle('ara', id === 'durak'); }
+let sayimT = 0;
+function pause(on) {
+  if (on && (state === 'race' || state === 'sayim')) { if (state === 'sayim') $('sayac').style.display = 'none'; state = 'pause'; show('durak'); setEngine(0, null, false); setEngine(1, null, false); if (dokunan.size) { dokunan.clear(); dokunHesap(); } }
+  else if (!on && state === 'pause') { show(null); if (BOT || !race || race.t < 0 || race.over) surYeniden(); else { state = 'sayim'; sayimT = 3.001; } }
+}
+function surYeniden() { state = 'race'; acc = 0; lastTick = performance.now(); if (race && race._shown) setTimeout(kapanis, 600); }   // yarış bitiş anında durdurulduysa sonuç ekranı yine gelir
+function sayimKare(dt) {   // devam deyince üçten geri sayar; yarış bu sırada donuk durur
+  const n = Math.ceil(sayimT), y = Math.ceil(sayimT -= dt), e = $('sayac'); if (y <= 0) { e.style.display = 'none'; return surYeniden(); }
+  if (y !== n || e.style.display === 'none') { e.style.display = 'block'; e.style.color = 'var(--metin)'; e.textContent = y; tone(440, 0.18, 'square', 0.12); }
+}
+// Güneşi Kovala yarıda bırakılınca (menü, yeniden başlatma, arka plan) o ana kadarki mesafe ve kazanç kayda geçer; aynı kazanç iki kez sayılmaz
+function kismi() {
+  if (BOT || mode !== 'gunes' || !race || !race.gunes || race.kapandi || !(state === 'race' || state === 'pause' || state === 'sayim')) return;
+  const g = race.gunes, m = Math.round(g.mesafe), depo = players === 2 ? save.gunesIki : save.gunes, id = race.tr.def.id; if (m < 100) return;
+  if (race.eski === undefined) race.eski = depo[id] || 0; depo[id] = Math.max(depo[id] || 0, m);
+  const v = race.verildi || [0, 0], j = Math.max(v[0], Math.min(150, Math.floor(m / 80))), t = Math.max(v[1], players === 1 ? g.tas : Math.ceil(g.tas / 2));
+  save.jeton += j - v[0]; save.kazanc += j - v[0]; save.tas += t - v[1]; race.verildi = [j, t]; persist();
+}
+function toMenu() { kismi(); document.body.classList.remove('gk'); $('sayac').style.display = 'none'; state = 'menu'; show('menu'); gunIsigi(1); world.gates.visible = tasGrup.visible = false; $('gunes').style.display = 'none'; for (const h of hudEls) h.root.classList.remove('on'); $('harita').style.display = 'none'; $('sayac').style.display = 'none'; $('dokun').classList.remove('on'); setEngine(0, null, false); setEngine(1, null, false); refreshMenu(); }
 function note(p, txt, col, dur) { const h = hudEls[p]; h.not.textContent = txt; h.not.style.color = col || 'var(--metin)'; h.not.classList.add('on'); h.notT = dur || 1.6; }
 
 // Güneşi Kovala olayları; true dönerse olayın genel işlenmesi atlanır
@@ -1149,7 +1233,7 @@ function onEvents() {
 }
 // yarış sonu kazancı: jeton seviyeyi de yükseltir, güneş taşı yalnız Güneşi Kovala'da toplanır
 function odulVer(jeton, tas) {
-  if (BOT) return; jeton = Math.round(jeton); const sv = Market.seviye(); save.jeton += jeton; save.kazanc += jeton; save.tas += tas; persist();
+  if (BOT) return; jeton = Math.round(jeton); const sv = Market.seviye(), v = race && race.verildi || [0, 0], n = Math.max(0, jeton - v[0]); save.jeton += n; save.kazanc += n; save.tas += Math.max(0, tas - v[1]); persist();   // verildi: arka plana geçerken önceden yazılan pay
   $('sOdul').textContent = '+' + jeton + ' jeton' + (tas ? ' · +' + tas + ' güneş taşı' : '') + (Market.seviye() > sv ? ' · Sürücü seviyesi ' + Market.seviye() + ' oldun' : '');
 }
 function showResult() {
@@ -1157,8 +1241,8 @@ function showResult() {
   state = 'result'; setEngine(0, null, false); setEngine(1, null, false);
   const tr = race.tr, ti = C.TRACKS.indexOf(tr.def), me = race.cars[0];
   if (mode === 'gunes') {
-    const g = race.gunes, m = Math.round(g.mesafe), depo = players === 2 ? save.gunesIki : save.gunes, eski = depo[tr.def.id] || 0, u = C.unvan(m);
-    if (m > eski) { depo[tr.def.id] = m; persist(); }
+    const g = race.gunes, m = Math.round(g.mesafe), depo = players === 2 ? save.gunesIki : save.gunes, eski = race.eski === undefined ? depo[tr.def.id] || 0 : race.eski, u = C.unvan(m); race.kapandi = true;
+    if (m > (depo[tr.def.id] || 0)) { depo[tr.def.id] = m; persist(); }
     const km = v => (v / 1000).toFixed(2).replace('.', ',') + ' km', satir = (a, b) => '<tr><td>' + a + '</td><td style="text-align:right"><b>' + b + '</b></td></tr>';
     $('sBas').textContent = km(m); $('sAlt').textContent = (eski && m > eski ? 'YENİ REKOR (eskisi ' + km(eski) + ') · ' : '') + 'Unvan: ' + u.ad + (u.sonraki ? ' · sıradaki ' + u.sonraki[1] + ' için ' + km(u.sonraki[0]) : '');
     $('sTab').innerHTML = satir('Güneşin arkasından', C.fmtTime(race.t)) + satir('Geçilen kapı', g.kapi - 1) + satir('Güneş taşı', g.tas) + satir('Kaymayla kazanılan güneş', g.kaymaSn.toFixed(1).replace('.', ',') + ' sn') + satir(players === 2 ? 'İki kişilik rekor' : 'Bu pistte rekorun', km(Math.max(m, eski)));
@@ -1257,13 +1341,14 @@ function renderMap() {
   if (ghost && ghostMesh && ghostMesh.g.visible) { x.fillStyle = 'rgba(191,232,255,.9)'; x.beginPath(); x.arc(ghostMesh.g.position.x * sc + ox, ghostMesh.g.position.z * sc + oz, 6, 0, 7); x.fill(); }
   for (let i = race.cars.length - 1; i >= 0; i--) { const c = race.cars[i]; x.fillStyle = '#' + (i ? PAL.araba[i] : boyaRengi()).toString(16).padStart(6, '0'); x.strokeStyle = '#1e1632'; x.lineWidth = 3; x.beginPath(); x.arc(c.x * sc + ox, c.z * sc + oz, i < players ? 9 : 7, 0, 7); x.fill(); x.stroke(); }
 }
-let fpsN = 0, fpsT = performance.now(), fps = 60, fpsMin = 999, lowN = 0;
+let fpsN = 0, fpsT = performance.now(), fps = 60, fpsMin = 999;
 window.__stats = { fps: 60 };
 function frame(now) {
   requestAnimationFrame(frame);
   const dtr = Math.min(0.1, (now - lastTick) / 1000); lastTick = now;
-  fpsN++; if (now - fpsT > 1000) { fps = fpsN * 1000 / (now - fpsT); fpsN = 0; fpsT = now; if (state === 'race' && race && race.t > 1) { fpsMin = Math.min(fpsMin, fps); lowN = fps < 50 ? lowN + 1 : 0; const pr = renderer.getPixelRatio(); if (lowN >= 3 && pr > 0.8) { renderer.setPixelRatio(Math.max(0.8, pr - 0.15)); resize(); lowN = 0; } }   // zayıf cihaz: 3 sn üst üste 50'nin altında kalırsa çözünürlük kademeli düşer
+  fpsN++; if (now - fpsT > 1000) { fps = fpsN * 1000 / (now - fpsT); fpsN = 0; fpsT = now; if (state === 'race' && race && race.t > 1) { fpsMin = Math.min(fpsMin, fps); if (olcek.kare(fps)) { renderer.setPixelRatio(olcek.o); resize(); try { localStorage.setItem('fo_kizil-viraj_olcek', olcek.o.toFixed(2)); } catch (e) { /* saklanamazsa yeniden bulunur */ } } }
     window.__stats = { fps: Math.round(fps), fpsMin: fpsMin === 999 ? null : Math.round(fpsMin), state, t: race ? +race.t.toFixed(1) : 0, players, calls: renderer.info.render.calls, tris: renderer.info.render.triangles }; }
+  if (state === 'menu' && Ortak.dok !== menuDok) menuYerles();
   sky.material.uniforms.uT.value = (now * 0.01) % 100;
   if (AC) musicTick();
   const W = innerWidth, H = innerHeight;
@@ -1271,6 +1356,7 @@ function frame(now) {
   dogaLod(state !== 'sahne' && players === 2 ? cams : [cams[0]]);
   if (state === 'sahne') { renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H); renderer.render(scene, cams[0]); return; }   // araçları ve kamerayı sahnenin karesi yürüttü
   if (race && race.gunes && (state === 'race' || state === 'result')) gunesGoster(now);
+  if (state === 'sayim') sayimKare(dtr);
   if (state === 'race' && race) {
     acc += dtr; let n = 0;
     while (acc >= DT && n < 6) { const inp = []; for (let p = 0; p < players; p++) inp[p] = window.__inp && window.__inp[p] ? window.__inp[p] : inputFor(p, players); race.step(inp); onEvents(); acc -= DT; n++; }
@@ -1278,7 +1364,7 @@ function frame(now) {
     stepParts(dtr); updateCars(0, dtr); flushSkids();
     for (let p = 0; p < players; p++) { updateCam(p, dtr); if (AC) setEngine(p, race.cars[p], true); }
     updateHud(); renderMap(); if (ortaSahne) { const f = ortaSahne; ortaSahne = null; f(); }
-  } else if (race && (state === 'result' || state === 'pause')) {
+  } else if (race && (state === 'result' || state === 'pause' || state === 'sayim')) {
     if (state === 'result') { race.step([]); stepParts(dtr); updateCars(0, dtr); flushSkids(); for (let p = 0; p < players; p++) updateCam(p, dtr); }
   } else menuCam(now / 1000, dtr);
   renderer.setScissorTest(players === 2 && state !== 'menu');
@@ -1294,7 +1380,8 @@ function menuCam(t, dt) {
   cam.position.set(tr.x[i] + Math.cos(menuA * 6) * r, 22, tr.z[i] + Math.sin(menuA * 6) * r); cam.lookAt(tr.x[i], 0, tr.z[i]);
 }
 function resize() { renderer.setSize(innerWidth, innerHeight, false); pMat.uniforms.uH.value = innerHeight * 0.5; if (race) layoutHud(); }
-addEventListener('resize', resize); resize();
+let yatay = innerWidth > innerHeight;   // telefon dönünce yarış durur
+addEventListener('resize', () => { resize(); tusYer = null; const y = innerWidth > innerHeight; if (y !== yatay) { yatay = y; if (Ortak.dok) pause(true); } }); resize();
 
 // ---------- ara sahneler: oyunun kendi pistleri, araçları, güneşi ve dumanı; yalnız kamera sahneye özel ----------
 let ortaSahne = null, sBir = 0, sSn = 0;   // ortaSahne: tur çizgisinde sıraya giren sahne; sBir, sSn: sahne yarışının adım birikimi ve süresi
@@ -1424,7 +1511,7 @@ Market.kur({
   adim: 50, seviyeAd: ['Sürücü seviyesi', 'Driver level'], paralar: [{ id: 'jeton', ad: ['jeton', 'tokens'], renk: '#ffd166' }, { id: 'tas', ad: ['güneş taşı', 'sun stones'], renk: '#f08a5d' }],
   renk: { perde: 'rgba(20,12,34,.72)', zemin: '#241a3a', kart: 'rgba(255,244,230,.06)', cizgi: 'rgba(255,244,230,.16)', metin: '#fff4e6', vurgu: '#ffd166', vurguYazi: '#2b1d12', uyari: '#ffb08a' },
   gruplar: [{ id: 'standart', ad: ['Garaj', 'Garage'], not: ['Araç yükseltmeleri Zamana karşı ve İki kişi kiplerinde kapalıdır; rekor turuna sayılmaz.', 'Car upgrades are off in Time Trial and Two Players, and never count towards lap records.'] }, { id: 'ozel', ad: ['Gün batımına özel', 'Sunset specials'] }, { id: 'boya', ad: ['Boya', 'Paint'] }],
-  nasil: ['Jeton her yarışın sonunda gelir: sıralama, madalya ve kayma arttırır. Güneş taşı Güneşi Kovala\'da toplanır. Kazandığın her jeton sürücü seviyeni de yükseltir.', 'You earn tokens after every race: place, medals and drifting raise them. Sun stones are collected in Chase the Sun. Every token you earn also raises your driver level.'],
+  nasil: ['Jeton her yarışın sonunda gelir: sıralama, madalya ve kayma arttırır. Güneş taşı Güneşi Kovala\'da toplanır. Kazandığın her jeton sürücü seviyeni de yükseltir. Jeton ve güneş taşı gerçek para değildir.', 'You earn tokens after every race: place, medals and drifting raise them. Sun stones are collected in Chase the Sun. Every token you earn also raises your driver level. Tokens and sun stones are not real money.'],
   urunler: [
     { id: 'motor', grup: 'standart', kd: 'n', tur: 'kademe', ikon: 'motor', ad: ['Motor ayarı', 'Engine tune'], acik: ['Her kademe çekişi %4 artırır.', 'Each tier adds 4% power.'], fiyat: [{ jeton: 80 }, { jeton: 200 }, { jeton: 420 }], sv: [2, 4, 7] },
     { id: 'lastik', grup: 'standart', kd: 'n', tur: 'kademe', ikon: 'lastik', ad: ['Yarış lastiği', 'Race tyres'], acik: ['Her kademe tutuşu %3 artırır.', 'Each tier adds 3% grip.'], fiyat: [{ jeton: 80 }, { jeton: 200 }, { jeton: 420 }], sv: [2, 5, 8] },
@@ -1449,7 +1536,9 @@ takiUygula();
 $('bMarket').onclick = $('bMarket2').onclick = () => { audioInit(); Market.ac(); };
 
 // ---------- menü ----------
-function applyAudio() { if (master) master.gain.value = save.ses ? 0.8 : 0; if (musG) musG.gain.value = save.muzik ? 0.22 : 0; persist(); }
+function applyAudio() { if (master) { master.gain.value = save.ses ? 0.8 : 0; if (save.ses) AC.resume(); else AC.suspend(); } if (musG) musG.gain.value = save.muzik ? 0.22 : 0; persist(); }
+let menuDok = null;
+function menuYerles() { menuDok = Ortak.dok; const k = $(menuDok ? 'mAlt' : 'mSira'); k.prepend($('bBasla')); if (menuDok) k.append($('bMarket')); else k.insertBefore($('bMarket'), $('hikaye')); if (menuDok && save.kip === 'iki') save.kip = 'yaris'; refreshMenu(); }
 function refreshMenu() {
   document.querySelectorAll('#kipler .sec').forEach(b => b.classList.toggle('on', b.dataset.kip === save.kip));
   const gr = save.gunesKisi === 2 ? save.gunesIki : save.gunes;
@@ -1478,10 +1567,10 @@ $('bSonraki').onclick = () => { if (save.pist < 2 && trackOpen(save.pist + 1)) {
 if (!trackOpen(save.pist)) save.pist = 0; if (!carOpen(save.arac)) save.arac = 0;
 buildWorld(save.pist); refreshMenu();
 window.__start = (o) => { Object.assign(save, o || {}); startRace(); };
-window.__save = save;
+window.__save = save; window.__durum = () => state;
 requestAnimationFrame(frame);
 // dil, ses seviyesi, paylaşma
-Ortak.kur({ kose: { right: '28px', top: '8px' }, adres: 'https://furkiozknn.github.io/kizil-viraj/', kaynak: ['Abstraction · FREE Music Loop Bundle · tallbeard.itch.io · CC0', 'NewC · Spacewave · newc-42.itch.io · CC0', 'Kenney · Car Kit · kenney-assets.itch.io · CC0', 'BOOM · Poly Forest · boomstudio.itch.io · CC0', 'Kayque Rotondo · Race Track Props, Retro Town Buildings · kkyqr.itch.io · CC0', 'NOX SOUND · Essentials Series · nox-sound-design.itch.io · CC0', 'Kenney, Landeplage · Starter Kit Racing · github.com/KenneyNL · CC0'], menude: () => !Market.acik && (state === 'menu' || state === 'pause'), ust: () => state === 'pause' ? $('harita').getBoundingClientRect().bottom : 0,
+Ortak.kur({ kose: { right: '26px', top: '16px' }, gizlilik: window.GIZLILIK, ana: () => state === 'menu', oyunda: () => state === 'race' || state === 'sayim', geri: () => { if (state !== 'pause') return false; toMenu(); return true; }, adres: 'https://furkiozknn.github.io/kizil-viraj/', kaynak: ['Abstraction · FREE Music Loop Bundle · tallbeard.itch.io · CC0', 'NewC · Spacewave · newc-42.itch.io · CC0', 'Kenney · Car Kit · kenney-assets.itch.io · CC0', 'BOOM · Poly Forest · boomstudio.itch.io · CC0', 'Kayque Rotondo · Race Track Props, Retro Town Buildings · kkyqr.itch.io · CC0', 'NOX SOUND · Essentials Series · nox-sound-design.itch.io · CC0', 'Kenney, Landeplage · Starter Kit Racing · github.com/KenneyNL · CC0', 'three.js · threejs.org · MIT, Copyright © 2010-2023 three.js authors'], menude: () => !Market.acik && (state === 'menu' || state === 'pause'), ust: () => state === 'pause' ? $('harita').getBoundingClientRect().bottom - 8 : 0,
   paylas: () => state !== 'result' || !race || Market.acik ? '' : mode === 'gunes' ? `Kızıl Viraj'da güneşin arkasından ${(race.gunes.mesafe / 1000).toFixed(2)} km gittim. Sen ne kadar gidersin?` : race.cars[0].laps.length ? `Kızıl Viraj'da ${race.tr.def.ad} pistini ${C.fmtTime(Math.min(...race.cars[0].laps))} sürede döndüm. Geçebilir misin?` : '' });
 </script>
 </body>

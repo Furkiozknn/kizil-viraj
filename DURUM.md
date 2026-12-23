@@ -1,4 +1,4 @@
-# Kızıl Viraj (15. Yarış) — durum (23 Ara 2026, v0.10.0)
+# Kızıl Viraj (15. Yarış) — durum (23 Ara 2026, v0.11.0)
 
 v0.2.1: araba modelleri `model/` (Kenney CC0; `modelCar`, `boyaliDoku`; yüklenmezse kutu arabalar) ve müzik `muzik/ufuk.ogg` (CC0; açılamazsa eski üretilen döngü).
 
@@ -111,3 +111,6 @@ Tek `index.html`, three.js 0.160 (`three/` klasörü). Kısa ve hızlı arcade y
 
 ## v0.10.0 (23.12.2026)
 - Market ürünleri standart, nadir, altın ve efsane diye ayrıldı; her kademenin kendi rozeti ve çerçevesi var. Altın varak artık parayla değil, üç pistte altın madalyayla açılır.
+
+## v0.11.0 (23.12.2026)
+- Telefon ve tablet için yeni düzen: BAŞLA hep görünür, düğmeler büyük, iki parmak birden çalışır, devam edince üçten geri sayar. Yarıda bırakılan Güneşi Kovala turunun kazancı kaydedilir. Tablette hız 60 kareye çıktı, müzik dosyası küçüldü, İngilizcede kalan yazılar çevrildi.
