@@ -92,6 +92,7 @@ Android tablette denendi; gerçek oyuncuyla, oyun koluyla ve telefonda denenmedi
 - `v0.12.0`: araç bariyere değince durmaz, sürtünüp kayar. İlk açılışta seçili kip rakipli yarış; hiç sürmeden biten koşu jeton vermez. Markette ürün alınca düğme yerinden oynamaz.
 - `v0.12.1`: dik tutulan telefonda güneş ipucu mesafe yazısının üstüne binmez.
 - `v0.12.2`: Zamana karşı kipinde en iyi turunun hayaleti artık gerçekten çıkar, aradaki fark ekranda yazar.
+- `v0.13.0`: marketteki her ürünün artık oyunun içinden çekilmiş resmi var. Motor, lastik, nitro, boya ve dumanın ne yaptığı okumadan anlaşılır; kilit, kademe ve stok resmin üstünde görünür.
 
 ## Lisans
 

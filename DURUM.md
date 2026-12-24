@@ -1,4 +1,4 @@
-# Kızıl Viraj (15. Yarış) — durum (23 Ara 2026, v0.12.2)
+# Kızıl Viraj (15. Yarış) — durum (24 Ara 2026, v0.13.0)
 
 v0.2.1: araba modelleri `model/` (Kenney CC0; `modelCar`, `boyaliDoku`; yüklenmezse kutu arabalar) ve müzik `muzik/ufuk.ogg` (CC0; açılamazsa eski üretilen döngü).
 
@@ -133,6 +133,10 @@ Tek `index.html`, three.js 0.160 (`three/` klasörü). Kısa ve hızlı arcade y
 
 ## v0.12.2 (24.12.2026)
 - Zamana karşı kipinde en iyi turunun hayaleti artık gerçekten çıkar, aradaki fark ekranda yazar. İlk sürümden beri çıkmıyordu: `closeGhostLap` olayı araç numarası taşımadığı için `onEvents` onu atlıyordu; birim testi eklendi.
+
+## v0.13.0 (24.12.2026)
+- Marketteki her ürünün artık oyunun içinden çekilmiş resmi var. Motor, lastik, nitro, boya ve dumanın ne yaptığı okumadan anlaşılır; kilit, kademe ve stok resmin üstünde görünür.
+- Yayınlanmadı, hazır bekliyor (GitHub, itch.io ve Google Play). Resimler `market/`; üreten: `D:\Claude Code\yayin\araclar\market-gorsel.mjs`. Ürün, fiyat ve kural aynı.
 
 ## Sonraki güncelleme (liste, 24.12.2026)
 

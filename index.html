@@ -153,10 +153,10 @@
   <div class="ipucu kl" style="margin-top:10px"><kbd>R</kbd> tekrar · <kbd>Esc</kbd> menü</div>
 </div></div>
 <div id="err" role="alert"></div>
-<script src="ceviri.js?v=0.12.2"></script>
-<script src="ortak.js?v=0.12.2"></script>
-<script src="sahne.js?v=0.12.2"></script>
-<script src="market.js?v=0.12.2"></script>
+<script src="ceviri.js?v=0.13.0"></script>
+<script src="ortak.js?v=0.13.0"></script>
+<script src="sahne.js?v=0.13.0"></script>
+<script src="market.js?v=0.13.0"></script>
 <script id="core">
 // ÇEKİRDEK: DOM yok. Pist, araç fiziği, tur sayımı, yapay zekâ, hayalet. Sabit adım (1/60 sn), belirlenimci.
 (function () {
@@ -1511,7 +1511,7 @@ const isikMat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: fal
 function altIsik(m) { if (!Market.takili('neon')) return; const q = new THREE.Mesh(isikGeo, isikMat); q.scale.set(m.dims.L * 1.7, 1, m.dims.W * 2.4); q.position.y = 0.1; m.g.add(q); }
 function takiUygula() { const d = Market.takili('duman'), a = Market.takili('alev'); OYUNCU.duman = d ? new THREE.Color(d.ton) : COL0.duman; OYUNCU.alev = a ? new THREE.Color(a.ton) : COL0.alev; OYUNCU.alev2 = a ? new THREE.Color(a.ton2) : COL0.alev2; }
 Market.kur({
-  adim: 50, seviyeAd: ['Sürücü seviyesi', 'Driver level'], paralar: [{ id: 'jeton', ad: ['jeton', 'tokens'], renk: '#ffd166' }, { id: 'tas', ad: ['güneş taşı', 'sun stones'], renk: '#f08a5d' }],
+  adim: 50, seviyeAd: ['Sürücü seviyesi', 'Driver level'], paralar: [{ id: 'jeton', ad: ['jeton', 'tokens'], renk: '#ffd166', gorsel: 'market/p-jeton.webp' }, { id: 'tas', ad: ['güneş taşı', 'sun stones'], renk: '#f08a5d', gorsel: 'market/p-tas.webp' }],
   renk: { perde: 'rgba(20,12,34,.72)', zemin: '#241a3a', kart: 'rgba(255,244,230,.06)', cizgi: 'rgba(255,244,230,.16)', metin: '#fff4e6', vurgu: '#ffd166', vurguYazi: '#2b1d12', uyari: '#ffb08a' },
   gruplar: [{ id: 'standart', ad: ['Garaj', 'Garage'], not: ['Araç yükseltmeleri Zamana karşı ve İki kişi kiplerinde kapalıdır; rekor turuna sayılmaz.', 'Car upgrades are off in Time Trial and Two Players, and never count towards lap records.'] }, { id: 'ozel', ad: ['Gün batımına özel', 'Sunset specials'] }, { id: 'boya', ad: ['Boya', 'Paint'] }],
   nasil: ['Jeton her yarışın sonunda gelir: sıralama, madalya ve kayma arttırır. Güneş taşı Güneşi Kovala\'da toplanır. Kazandığın her jeton sürücü seviyeni de yükseltir. Jeton ve güneş taşı gerçek para değildir.', 'You earn tokens after every race: place, medals and drifting raise them. Sun stones are collected in Chase the Sun. Every token you earn also raises your driver level. Tokens and sun stones are not real money.'],
@@ -1530,7 +1530,7 @@ Market.kur({
     { id: 'boyaKar', grup: 'boya', kd: 'n', yer: 'boya', renk: '#f4f1ea', boya: 0xf4f1ea, ad: ['Kar beyazı', 'Snow white'], acik: ['Gün batımını en iyi bu yansıtır.', 'Nothing catches the sunset better.'], fiyat: [{ jeton: 120 }], sv: [4] },
     { id: 'boyaKizil', grup: 'boya', kd: 'a', yer: 'boya', renk: '#d8262f', boya: 0xd8262f, ad: ['Kızıl Viraj kırmızısı', 'Kızıl Viraj red'], acik: ['Pistin kendi rengi.', 'The colour of the track itself.'], fiyat: [{ jeton: 160, tas: 8 }], sv: [6] },
     { id: 'boyaAltin', grup: 'boya', kd: 'e', yer: 'boya', renk: 'linear-gradient(135deg,#fff0b0,#e0a526 60%,#a86f12)', boya: 0xf0b429, ad: ['Altın varak', 'Gold leaf'], acik: ['Bütün pistlerde altın madalya alanlara.', 'For drivers with gold on every track.'], fiyat: [{}], sv: [1], kosul: () => medalPts() >= 9 ? null : ['Üç pistte de altın madalya gerekir', 'Needs a gold medal on all three tracks'] },
-  ],
+  ].map(u => ({ ...u, gorsel: 'market/' + u.id + '.webp' })),   // her ürünün oyunun kendi çizimiyle resmi
   kayit: () => save.market, kaydet: () => { persist(); }, xp: () => save.kazanc, cuzdan: () => ({ jeton: save.jeton, tas: save.tas }), ode: f => { save.jeton -= f.jeton || 0; save.tas -= f.tas || 0; },
   ses: t => { audioInit(); if (t === 'al') { tone(784, 0.14, 'triangle', 0.14); tone(1175, 0.28, 'triangle', 0.14, 0.09); } else tone(660, 0.12, 'triangle', 0.12); },
   degisti: () => { takiUygula(); }, kapandi: () => refreshMenu(),
