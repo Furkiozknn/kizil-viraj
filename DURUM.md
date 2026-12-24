@@ -116,8 +116,8 @@ Tek `index.html`, three.js 0.160 (`three/` klasörü). Kısa ve hızlı arcade y
 - Telefon ve tablet için yeni düzen: BAŞLA hep görünür, düğmeler büyük, iki parmak birden çalışır, devam edince üçten geri sayar. Yarıda bırakılan Güneşi Kovala turunun kazancı kaydedilir. Tablette hız 60 kareye çıktı, müzik dosyası küçüldü, İngilizcede kalan yazılar çevrildi.
 
 ## Android paketi (23.12.2026)
-- Paket adı `io.github.furkiozknn.kizilviraj`, v0.12.1, sürüm kodu 1. Kaynak bu deponun dışında, `D:\Claude Code\android` klasöründe; oyun dosyaları buradan kopyalanır. Kancalar: `Ortak.geri()`, `Ortak.oyunda`, `window.GIZLILIK`, `__durum()`.
-- Tablet (Galaxy Tab A7, Android 12) denemesi v0.11.0 ile 37/37, v0.12.1 ile 38/38: temiz kurulum, uçak kipinde ilk açılış, geri tuşu, arka plan, zorla kapatma, güncelleme, döndürme, kenar kaydırması, çentik payı, büyük yazı, paylaşma, İngilizce. 20 dakikada 30,5 derece, bellek 140 MB, dışarı giden istek yok.
+- Paket adı `io.github.furkiozknn.kizilviraj`, v0.12.2, sürüm kodu 1. Kaynak bu deponun dışında, `D:\Claude Code\android` klasöründe; oyun dosyaları buradan kopyalanır. Kancalar: `Ortak.geri()`, `Ortak.oyunda`, `window.GIZLILIK`, `__durum()`.
+- Tablet (Galaxy Tab A7, Android 12) denemesi v0.12.2 ile 38/38, ayrıca 0.12.1 üstüne güncelleme (kayıt korundu) ve Zamana karşı hayaleti (kaydedildi, uygulama kapanıp açılınca durdu, yolda göründü): temiz kurulum, uçak kipinde ilk açılış, geri tuşu, arka plan, zorla kapatma, güncelleme, döndürme, kenar kaydırması, çentik payı, büyük yazı, paylaşma, İngilizce. 20 dakikada 30,5 derece, bellek 140 MB, dışarı giden istek yok.
 - Hız: gren katmanındaki `mix-blend-mode` tablette 60 kareyi 48'e indiriyordu; kaldırıldı. Şimdi 50-60 kare ve tam keskinlik; düşerse `Core.Olcek` çözünürlüğü azaltır.
 - `muzik/ufuk.ogg` yeniden sıkıştırıldı: 2,2 MB yerine 0,9 MB, süre ve döngü noktası aynı.
 - Elde denenemeyen: gelen arama, dar ve çentikli gerçek telefon, kulaklık çıkınca ses.
@@ -132,7 +132,7 @@ Tek `index.html`, three.js 0.160 (`three/` klasörü). Kısa ve hızlı arcade y
 - Dik tutulan telefonda güneş ipucu mesafe yazısının üstüne binmez.
 
 ## v0.12.2 (24.12.2026)
-- Zamana karşı kipinde en iyi turunun hayaleti artık gerçekten çıkar, aradaki fark ekranda yazar.
+- Zamana karşı kipinde en iyi turunun hayaleti artık gerçekten çıkar, aradaki fark ekranda yazar. İlk sürümden beri çıkmıyordu: `closeGhostLap` olayı araç numarası taşımadığı için `onEvents` onu atlıyordu; birim testi eklendi.
 
 ## Sonraki güncelleme (liste, 24.12.2026)
 
