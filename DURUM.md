@@ -116,7 +116,8 @@ Tek `index.html`, three.js 0.160 (`three/` klasörü). Kısa ve hızlı arcade y
 - Telefon ve tablet için yeni düzen: BAŞLA hep görünür, düğmeler büyük, iki parmak birden çalışır, devam edince üçten geri sayar. Yarıda bırakılan Güneşi Kovala turunun kazancı kaydedilir. Tablette hız 60 kareye çıktı, müzik dosyası küçüldü, İngilizcede kalan yazılar çevrildi.
 
 ## Android paketi (23.12.2026)
-- Paket adı `io.github.furkiozknn.kizilviraj`, v0.12.2, sürüm kodu 1. Kaynak bu deponun dışında, `D:\Claude Code\android` klasöründe; oyun dosyaları buradan kopyalanır. Kancalar: `Ortak.geri()`, `Ortak.oyunda`, `window.GIZLILIK`, `__durum()`.
+- Paket adı `io.github.furkiozknn.kizilviraj`, v0.13.0, sürüm kodu 1. Kaynak bu deponun dışında, `D:\Claude Code\android` klasöründe; oyun dosyaları buradan kopyalanır. Kancalar: `Ortak.geri()`, `Ortak.oyunda`, `window.GIZLILIK`, `__durum()`.
+- v0.13.0 paketi (24.12.2026): 0.12.2 üstüne yalnız market resimleri. Paketin içi depodaki dosyalarla bayt bayt aynı, izin yok, imza anahtarı aynı; APK 7,8 MB, AAB 8,4 MB. Bilgisayarda 0.12.2 paketinden güncelleme denendi: alınan ürünler duruyor, bütün resimler geliyor. Tablette denenmedi (şarjı azdı).
 - Tablet (Galaxy Tab A7, Android 12) denemesi v0.12.2 ile 38/38, ayrıca 0.12.1 üstüne güncelleme (kayıt korundu) ve Zamana karşı hayaleti (kaydedildi, uygulama kapanıp açılınca durdu, yolda göründü): temiz kurulum, uçak kipinde ilk açılış, geri tuşu, arka plan, zorla kapatma, güncelleme, döndürme, kenar kaydırması, çentik payı, büyük yazı, paylaşma, İngilizce. 20 dakikada 30,5 derece, bellek 140 MB, dışarı giden istek yok.
 - Hız: gren katmanındaki `mix-blend-mode` tablette 60 kareyi 48'e indiriyordu; kaldırıldı. Şimdi 50-60 kare ve tam keskinlik; düşerse `Core.Olcek` çözünürlüğü azaltır.
 - `muzik/ufuk.ogg` yeniden sıkıştırıldı: 2,2 MB yerine 0,9 MB, süre ve döngü noktası aynı.
