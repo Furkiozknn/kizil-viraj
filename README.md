@@ -91,6 +91,7 @@ Android tablette denendi; gerçek oyuncuyla, oyun koluyla ve telefonda denenmedi
 - `v0.11.1`: oyun uzun süre arkada bekleyip dönünce araba gölgesi ve tabelalar silinmez; en büyük yazı boyunda market başlığındaki sayı kapatma düğmesinin altında kalmaz.
 - `v0.12.0`: araç bariyere değince durmaz, sürtünüp kayar. İlk açılışta seçili kip rakipli yarış; hiç sürmeden biten koşu jeton vermez. Markette ürün alınca düğme yerinden oynamaz.
 - `v0.12.1`: dik tutulan telefonda güneş ipucu mesafe yazısının üstüne binmez.
+- `v0.12.2`: Zamana karşı kipinde en iyi turunun hayaleti artık gerçekten çıkar, aradaki fark ekranda yazar.
 
 ## Lisans
 

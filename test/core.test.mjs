@@ -67,7 +67,8 @@ console.log('yapay zekâ turları:\n  ' + lapTab.join('\n  '));
 // 7) Hayalet: yapay zekâyı insan yuvasında oynat, tur kaydı ve konumu tutarlı
 {
   const r = new C.Race({ track: 0, cars: [{ car: 1, ctl: 'human' }], laps: 2, seed: 1 });
-  for (let k = 0; k < 60 * 300 && !r.over; k++) r.step([r.aiInput(r.cars[0])]);
+  let olay = 0; for (let k = 0; k < 60 * 300 && !r.over; k++) { r.step([r.aiInput(r.cars[0])]); for (const e of r.events) if (e.t === 'ghost' && e.car === 0) olay++; }
+  ok(olay > 0, 'hayalet olayı araç numarası taşımıyor, kayıt yazılmaz');
   ok(r.bestLap && r.bestLap.pts.length > 300, 'hayalet kaydı yok');
   const g = C.ghostAt(r.bestLap.pts, 10); ok(g && isFinite(g[0]), 'hayalet konumu okunamıyor');
   ok(C.ghostAt(r.bestLap.pts, r.bestLap.time + 5) === null, 'hayalet tur sonunda bitmiyor');
