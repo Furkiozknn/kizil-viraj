@@ -72,6 +72,13 @@ console.log('yapay zekâ turları:\n  ' + lapTab.join('\n  '));
   ok(r.bestLap && r.bestLap.pts.length > 300, 'hayalet kaydı yok');
   const g = C.ghostAt(r.bestLap.pts, 10); ok(g && isFinite(g[0]), 'hayalet konumu okunamıyor');
   ok(C.ghostAt(r.bestLap.pts, r.bestLap.time + 5) === null, 'hayalet tur sonunda bitmiyor');
+  // üç hayalet rakip: önde ve sıralı başlar, ışınlanmaz, geri gitmez; rekor temposuna yakın süren hepsini sırayla yakalar
+  for (let ti = 0; ti < 3; ti++) for (let ci = 0; ci < 3; ci++) {
+    const m = C.medals(ti, ci), rekor = m.ref * 1.2, te = C.hayaletTempo(ti, ci, rekor), yer = (k, t) => C.hayaletYeri(ti, ci, k, te[k], t), an = [];
+    ok([0, 1, 2].every(k => yer(k, 0).prog > (k ? yer(k - 1, 0).prog + 20 : 20)), `hayaletler sırayla dizilmemiş ${ti}:${ci}`);
+    for (let k = 0; k < 3; k++) { let o = yer(k, 0); for (let t = C.DT; t < rekor * 3; t += C.DT) { const y = yer(k, t), d = Math.hypot(y.x - o.x, y.z - o.z); if (d > 1.3 || y.prog < o.prog || !isFinite(y.h)) { ok(false, `hayalet ${k} sıçradı ${ti}:${ci} t=${t.toFixed(1)} ${d.toFixed(2)} m`); break; } o = y; if (an[k] === undefined && t / rekor * C.TRACK_CACHE(ti).L > y.prog) an[k] = t; } }
+    ok(an.length === 3 && an[0] < an[1] && an[1] < an[2], `hayaletler sırayla yakalanmıyor ${ti}:${ci} ${an}`);
+  }
   console.log(`hayalet: en iyi tur ${C.fmtTime(r.bestLap.time)}, ${r.bestLap.pts.length / 3} örnek`);
 }
 // 8) Kayma puanı ve kayma çıkışı itişi oluşur; çarpma sayılır

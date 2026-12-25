@@ -14,7 +14,7 @@ race three AI cars or a friend in split screen, or keep the sun from setting in 
 
 ## Kipler
 
-- **Zamana karşı:** kendi en iyi turunun hayaletiyle yarış; altın, gümüş, bronz madalya
+- **Zamana karşı:** önündeki üç hayalet rakibi sırayla geç, kendi en iyi turunun hayaletiyle yarış; altın, gümüş, bronz madalya
 - **Yarış:** üç yapay zekâ rakip, üç tur; Kolay, Orta, Zor
 - **Güneşi Kovala:** güneş batarken sür; ışıklı kapılar, güneş taşları ve temiz kaymalar güneşi yükseltir, duvara
   çarpmak alçaltır. Hava gerçekten kararır, farlar yanar. Tek kişi ya da güneşi paylaşan iki kişi
