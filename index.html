@@ -1142,7 +1142,7 @@ function loadGhost(ti) {
     return { pts, time: gd.t, car: gd.c, prog }; } catch (e) { return null; }
 }
 function startRace() {
-  audioInit(); kismi(); dokunan.clear(); dokunHesap(); $('sayac').style.display = 'none'; if (Ortak.dok && save.kip === 'iki') save.kip = 'yaris';   // iki kişilik kip klavye ister
+  audioInit(); bitenYaz(); kismi(); dokunan.clear(); dokunHesap(); $('sayac').style.display = 'none'; if (Ortak.dok && save.kip === 'iki') save.kip = 'yaris';   // iki kişilik kip klavye ister
   const ti = save.pist, ci = save.arac; mode = save.kip; parcaCal(mode === 'gunes' ? 'no-gravity' : ['far-beyond', 'out-of-the-orbit', 'ufuk'][ti % 3]); players = mode === 'iki' || (mode === 'gunes' && save.gunesKisi === 2 && !Ortak.dok) ? 2 : 1;
   const guclu = players === 1 && (mode === 'yaris' || mode === 'gunes'), list = [{ car: ci, ctl: 'human' }];
   if (guclu) { const n = Market.sahip; if (n('motor') || n('lastik') || n('itis')) list[0].guc = { P: 1 + 0.04 * n('motor'), mu: 1 + 0.03 * n('lastik'), itis: 1 + 0.15 * n('itis') }; if (Market.hazir('nitro')) list[0].nitro = 1; }
@@ -1179,7 +1179,7 @@ function pause(on) {
   if (on && (state === 'race' || state === 'sayim')) { if (state === 'sayim') $('sayac').style.display = 'none'; state = 'pause'; show('durak'); setEngine(0, null, false); setEngine(1, null, false); if (dokunan.size) { dokunan.clear(); dokunHesap(); } }
   else if (!on && state === 'pause') { show(null); if (BOT || !race || race.t < 0 || race.over) surYeniden(); else { state = 'sayim'; sayimT = 3.001; } }
 }
-function surYeniden() { state = 'race'; acc = 0; lastTick = performance.now(); if (race && race._shown) setTimeout(kapanis, 600); }   // yarış bitiş anında durdurulduysa sonuç ekranı yine gelir
+function surYeniden() { state = 'race'; acc = 0; lastTick = performance.now(); if (race && race._shown) { const r = race; setTimeout(() => { if (race === r) kapanis(); }, 600); } }   // yarış bitiş anında durdurulduysa sonuç ekranı yine gelir
 function sayimKare(dt) {   // devam deyince üçten geri sayar; yarış bu sırada donuk durur
   const n = Math.ceil(sayimT), y = Math.ceil(sayimT -= dt), e = $('sayac'); if (y <= 0) { e.style.display = 'none'; return surYeniden(); }
   if (y !== n || e.style.display === 'none') { e.style.display = 'block'; e.style.color = 'var(--metin)'; e.textContent = y; tone(440, 0.18, 'square', 0.12); }
@@ -1192,7 +1192,9 @@ function kismi() {
   const v = race.verildi || [0, 0], j = Math.max(v[0], Math.min(150, Math.floor(m / 80))), t = Math.max(v[1], players === 1 ? g.tas : Math.ceil(g.tas / 2));
   save.jeton += j - v[0]; save.kazanc += j - v[0]; save.tas += t - v[1]; race.verildi = [j, t]; persist();
 }
-function toMenu() { kismi(); document.body.classList.remove('gk'); $('sayac').style.display = 'none'; state = 'menu'; show('menu'); gunIsigi(1); world.gates.visible = tasGrup.visible = false; $('gunes').style.display = 'none'; for (const h of hudEls) h.root.classList.remove('on'); $('harita').style.display = 'none'; $('sayac').style.display = 'none'; $('dokun').classList.remove('on'); setEngine(0, null, false); setEngine(1, null, false); refreshMenu(); }
+// Çizgiyi geçtikten sonra sonuç ekranı gelmeden menüye dönülür ya da yeniden başlatılırsa madalya ve jeton yine yazılır
+function bitenYaz() { if (race && race._shown && !race.kapandi && (state === 'race' || state === 'pause' || state === 'sayim')) { state = 'race'; showResult(); } }
+function toMenu() { bitenYaz(); kismi(); document.body.classList.remove('gk'); $('sayac').style.display = 'none'; state = 'menu'; show('menu'); gunIsigi(1); world.gates.visible = tasGrup.visible = false; $('gunes').style.display = 'none'; for (const h of hudEls) h.root.classList.remove('on'); $('harita').style.display = 'none'; $('sayac').style.display = 'none'; $('dokun').classList.remove('on'); setEngine(0, null, false); setEngine(1, null, false); refreshMenu(); }
 function note(p, txt, col, dur) { const h = hudEls[p]; h.not.textContent = txt; h.not.style.color = col || 'var(--metin)'; h.not.classList.add('on'); h.notT = dur || 1.6; }
 
 // Güneşi Kovala olayları; true dönerse olayın genel işlenmesi atlanır
@@ -1232,7 +1234,7 @@ function onEvents() {
     }
     if (e.t === 'finish') { note(p, players > 1 ? (e.place === 1 ? 'KAZANDIN!' : e.place + '. SIRADA BİTİRDİN') : 'BİTTİ', 'var(--vurgu)', 2.5); tone(523, 0.5, 'triangle', 0.15); tone(659, 0.5, 'triangle', 0.15, 0.1); tone(784, 0.7, 'triangle', 0.15, 0.2); }
   }
-  if (race.over && state === 'race' && !race._shown) { race._shown = true; setTimeout(kapanis, 1800); }
+  if (race.over && state === 'race' && !race._shown) { race._shown = true; const r = race; setTimeout(() => { if (race === r) kapanis(); }, 1800); }   // bu arada yeniden başlatıldıysa eski yarışın sonucu gelmez
 }
 // yarış sonu kazancı: jeton seviyeyi de yükseltir, güneş taşı yalnız Güneşi Kovala'da toplanır
 function odulVer(jeton, tas) {
@@ -1241,7 +1243,7 @@ function odulVer(jeton, tas) {
 }
 function showResult() {
   if (state !== 'race' || !race) return;
-  state = 'result'; setEngine(0, null, false); setEngine(1, null, false);
+  state = 'result'; race.kapandi = true; setEngine(0, null, false); setEngine(1, null, false);
   const tr = race.tr, ti = C.TRACKS.indexOf(tr.def), me = race.cars[0];
   if (mode === 'gunes') {
     const g = race.gunes, m = Math.round(g.mesafe), depo = players === 2 ? save.gunesIki : save.gunes, eski = race.eski === undefined ? depo[tr.def.id] || 0 : race.eski, u = C.unvan(m); race.kapandi = true;
@@ -1266,7 +1268,7 @@ function showResult() {
   if (players === 1 && medal >= 1 && ti < 2 && (save.medal[id] || 0) >= 1) { const nx = C.TRACKS[ti + 1]; if (!(save._opened || {})[nx.id]) { save._opened = Object.assign(save._opened || {}, { [nx.id]: 1 }); persist(); unlock.push(nx.ad + ' açıldı'); } }
   const names = ['Altın', 'Gümüş', 'Bronz'];
   $('sBas').textContent = mode === 'sure' ? (medal ? names[3 - medal].toUpperCase() + ' MADALYA' : 'MADALYA YOK') : mode === 'yaris' ? (me.place === 1 ? 'BİRİNCİ!' : me.place + '. SIRA') : 'YARIŞ BİTTİ';
-  $('sAlt').textContent = alt + (unlock.length ? ' · ' + unlock.join(', ') : '') + (medal === 0 && mode === 'sure' ? ' · İpucu: virajdan önce fren, çıkışta gaz; kısa kaymalar itiş verir.' : '');
+  $('sAlt').textContent = alt + (unlock.length ? ' · ' + unlock.join(' · ') : '') + (medal === 0 && mode === 'sure' ? ' · İpucu: virajdan önce fren, çıkışta gaz; kısa kaymalar itiş verir.' : '');
   const rows = race.order().map((c, k) => { const nm = c.idx < players ? (players > 1 ? 'Oyuncu ' + (c.idx + 1) : 'Sen') : AI_AD[(c.idx - players) % 3]; return `<tr class="${c.idx < players ? 'ben' : ''}"><td>${k + 1}.</td><td>${nm} <small style="color:var(--ikinci)">${c.spec.ad}</small></td><td>${c.done ? C.fmtTime(c.finishT) : 'tur ' + (c.lap + 1)}</td><td>en iyi ${C.fmtTime(c.laps.length ? Math.min(...c.laps) : null)}</td><td>kayma ${c.score}</td></tr>`; });
   $('sTab').innerHTML = rows.join('');
   odulVer((mode === 'yaris' ? [60, 40, 28, 18][me.place - 1] * (1 + 0.25 * save.zor) : mode === 'sure' ? 18 + medal * 9 : 25) + Math.min(25, me.score / 60), 0);
@@ -1502,7 +1504,7 @@ function kapanisSahnesi(tur, ek) {
 window.__sahne = { giris: () => girisSahnesi(toMenu), orta: g => (g ? geceSahnesi() : sonTurSahnesi()), son: (t, e) => kapanisSahnesi(t || 'madalya', e) };
 
 // ---------- market ----------
-if (save.jeton === undefined) { const m = medalPts() * 40 + Math.min(200, Math.round(C.TRACKS.reduce((t, x) => t + (save.gunes[x.id] || 0), 0) / 100)); save.jeton = save.kazanc = m; save.tas = 0; }   // eski oyuncu, kazandığı madalyaların jetonuyla başlar
+if (!Number.isFinite(save.jeton)) { const m = medalPts() * 40 + Math.min(200, Math.round(C.TRACKS.reduce((t, x) => t + (save.gunes[x.id] || 0), 0) / 100)); save.jeton = save.kazanc = m; save.tas = save.tas || 0; }   // eski oyuncu, kazandığı madalyaların jetonuyla başlar
 save.market = Market.kayit(save.market);
 const boyaRengi = () => { const b = Market.takili('boya'); return b ? b.boya : PAL.araba[0]; };
 const isikGeo = new THREE.PlaneGeometry(1, 1); isikGeo.rotateX(-Math.PI / 2);
