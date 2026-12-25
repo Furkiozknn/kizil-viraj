@@ -156,6 +156,7 @@ window.CEVIRI = [
   ["MESAFE · TUR #", "DISTANCE · LAP #"],
   ["MESAFE", "DISTANCE"],
   ["TAKIM", "TEAM"],
+  ["TAKIM # m", "TEAM # m"],
   ["REKOR", "RECORD"],
   ["REKOR #", "RECORD #"],
   ["İLK DENEME", "FIRST TRY"],
