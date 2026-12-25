@@ -1,4 +1,4 @@
-# Kızıl Viraj (15. Yarış) — durum (25 Ara 2026, v0.14.0)
+# Kızıl Viraj (15. Yarış) — durum (25 Ara 2026, v0.14.1)
 
 v0.2.1: araba modelleri `model/` (Kenney CC0; `modelCar`, `boyaliDoku`; yüklenmezse kutu arabalar) ve müzik `muzik/ufuk.ogg` (CC0; açılamazsa eski üretilen döngü).
 
@@ -149,6 +149,9 @@ Tek `index.html`, three.js 0.160 (`three/` klasörü). Kısa ve hızlı arcade y
 
 ## v0.14.0 (25.12.2026)
 - Zamana karşı kipinde önünde üç hayalet rakip var, sırayla geçersin. Kaydıkça arka tekerlerden beyaz, sarı ve kırmızı kıvılcım çıkar. Yarış bitince hemen yeniden başlatmak artık jetonları silmez, kazanılan madalya da yazılır; silinmiş jetonlar madalyalara göre geri gelir.
+
+## v0.14.1 (25.12.2026)
+- Arabaların güneşin tersine uzanan gölgesi var, artık yolun üstünde yüzer gibi durmazlar. Asfaltta hafif bir doku görünür. Güneşi Kovala kipinde güneş battıkça gölge silinir. Zayıf cihazda ikisi de kendiliğinden kapanır, oyun yavaşlamaz.
 
 ## Sonraki güncelleme (liste, 24.12.2026)
 

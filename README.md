@@ -94,6 +94,7 @@ Android tablette denendi; gerçek oyuncuyla, oyun koluyla ve telefonda denenmedi
 - `v0.12.2`: Zamana karşı kipinde en iyi turunun hayaleti artık gerçekten çıkar, aradaki fark ekranda yazar.
 - `v0.13.0`: marketteki her ürünün artık oyunun içinden çekilmiş resmi var. Motor, lastik, nitro, boya ve dumanın ne yaptığı okumadan anlaşılır; kilit, kademe ve stok resmin üstünde görünür.
 - `v0.14.0`: Zamana karşı kipinde önünde üç hayalet rakip var, sırayla geçersin. Kaydıkça arka tekerlerden beyaz, sarı ve kırmızı kıvılcım çıkar. Yarış bitince hemen yeniden başlatmak artık jetonları silmez, kazanılan madalya da yazılır; silinmiş jetonlar madalyalara göre geri gelir.
+- `v0.14.1`: arabaların güneşin tersine uzanan gölgesi var, artık yolun üstünde yüzer gibi durmazlar. Asfaltta hafif bir doku görünür. Güneşi Kovala kipinde güneş battıkça gölge silinir. Zayıf cihazda ikisi de kendiliğinden kapanır, oyun yavaşlamaz.
 
 ## Lisans
 
