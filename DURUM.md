@@ -140,6 +140,11 @@ Tek `index.html`, three.js 0.160 (`three/` klasörü). Kısa ve hızlı arcade y
 - Marketteki her ürünün artık oyunun içinden çekilmiş resmi var. Motor, lastik, nitro, boya ve dumanın ne yaptığı okumadan anlaşılır; kilit, kademe ve stok resmin üstünde görünür.
 - GitHub ve itch.io'da yayında (24.12.2026), Google Play'e yüklenmedi. Resimler `market/`; üreten: `D:\Claude Code\yayin\araclar\market-gorsel.mjs`. Ürün, fiyat ve kural aynı.
 
+## Kayma kıvılcımı (25.12.2026, yayınlanmadı)
+- Oyuncu kaydıkça arka tekerlerden kıvılcım çıkar: beyaz (kayıyor), sarı (itiş kazanıldı, `KAYMA_ESIK` 0,6 sn), kırmızı (itiş çubuğun yarısını doldurur, ~1,3 sn). Kural `Core.kaymaKademe`, çizim `kivilcim`; duman havuzunu kullanır, ek çizim çağrısı yok.
+- Kırmızı itiş tavanına bağlanmadı: tavan ~3,6 sn kayma ister, `profil-sim` oyuncularının 927 kaymasında en uzunu 3,37 sn.
+- Gerçek tablet ve telefonda denenmedi.
+
 ## Sonraki güncelleme (liste, 24.12.2026)
 
 23.12.2026 karakter testi ve telefon boyu denemesinden kalanlar. Hiçbiri oyunu bozmuyor; işe başlarken önce hâlâ geçerli mi bak.

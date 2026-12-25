@@ -87,6 +87,18 @@ console.log('yapay zekâ turları:\n  ' + lapTab.join('\n  '));
   ok(drifts > 0, 'kayma puanı hiç oluşmadı'); ok(boostMax > 0, 'kayma itişi verilmedi');
   console.log(`kayma denemesi: ${drifts} kayma, puan ${r.cars[0].score}, çarpma ${hits}`);
 }
+// 8b) Kıvılcım kademesi itişle aynı eşiği kullanır: sarı ancak itiş kazanılınca, kırmızı itiş çubuğun yarısını dolduracak kadar olunca
+{
+  const k = (driftT, surface = 0) => C.kaymaKademe({ driftT, surface });
+  ok(k(0) === 0 && k(0.1) === 1 && k(C.KAYMA_ESIK) === 1 && k(C.KAYMA_ESIK + 0.01) === 2 && k(1.2) === 2 && k(1.35) === 3 && k(9) === 3 && k(2, 1) === 0, 'kıvılcım kademesi');
+  const r = new C.Race({ track: 0, cars: [{ car: 1, ctl: 'human' }], laps: 3, seed: 1 }), c = r.cars[0], say = [0, 0, 0, 0]; let once = 0, yanlis = 0;
+  for (let i = 0; i < 60 * 60; i++) {
+    const a = r.aiInput(c), viraj = Math.abs(r.tr.k[(c.li + 8) % r.tr.N]) > 0.012 && c.speed() > 13;
+    r.step([viraj ? { t: 1, b: 0, s: a.s, h: i % 40 < 22 ? 1 : 0 } : a]); const d = r.events.find(e => e.t === 'drift'); if (d && (once < 2 || (once === 3) !== (d.boost >= C.ITIS_TAVAN / 2))) yanlis++;
+    once = C.kaymaKademe(c); say[once]++;
+  }
+  ok(yanlis === 0, 'kıvılcım rengi verilen itişle uyuşmuyor: ' + yanlis); ok(say[1] && say[2] && say[3], 'üç renk de görülmeli: ' + say); console.log('kıvılcım kareleri: beyaz ' + say[1] + ' sarı ' + say[2] + ' kırmızı ' + say[3]);
+}
 // 9) Madalyalar
 for (let ti = 0; ti < 3; ti++) { const m = C.medals(ti, 1); ok(m.altin < m.gumus && m.gumus < m.bronz, 'madalya sırası'); console.log(`madalya ${C.TRACKS[ti].id}/kartal: altın ${C.fmtTime(m.altin)} gümüş ${C.fmtTime(m.gumus)} bronz ${C.fmtTime(m.bronz)}`); }
 // 10) Güneşi Kovala: durana güneş batar, süren uzar; kapı ödülü azalır; iki kişide güneş ortak; belirlenimci
