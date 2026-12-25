@@ -653,7 +653,7 @@ const b64ToF32 = s => { const bin = atob(s), b = new Uint8Array(bin.length); for
 // ---------- çizim ----------
 const canvas = $('gl');
 let renderer;
-try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); } catch (e) { acilmadi(e); throw e; }
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, stencil: true, powerPreference: 'high-performance' }); } catch (e) { acilmadi(e); throw e; }
 let sonOlcek = 0; try { sonOlcek = parseFloat(localStorage.getItem('fo_kizil-viraj_olcek')) || 0; } catch (e) { /* saklanamazsa her açılışta yeniden bulunur */ }
 const olcek = new C.Olcek(Math.min(window.devicePixelRatio || 1, 2), sonOlcek); renderer.setPixelRatio(olcek.o);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -688,6 +688,20 @@ scene.add(sky);
 let world = null;
 // doğa modelleri: Poly Forest (CC0, model/KAYNAK.txt). Renkleri pistin paletinden gelir; yüklenmezse düz koni ve kayalar kalır
 const golgeMat = new THREE.MeshBasicMaterial({ color: PAL.gece, transparent: true, opacity: 0.3, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+// arabanın gölgesi: gövdesi güneş yönünde yola yatırılır. Kalıp tamponu üst üste binen yüzleri tek ton tutar
+const gunGolgeMat = new THREE.MeshBasicMaterial({ color: 0x080412, transparent: true, opacity: 0.62, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp });
+gunGolgeMat.onBeforeCompile = q => { q.uniforms.uYat = { value: new THREE.Vector2(-SUN.x, -SUN.z).normalize().multiplyScalar(2) }; q.vertexShader = 'uniform vec2 uYat;\n' + q.vertexShader.replace('#include <project_vertex>', 'vec4 yer = modelMatrix * vec4(transformed, 1.0); yer.xz += uYat * max(yer.y, 0.0); yer.y = 0.09; vec4 mvPosition = viewMatrix * yer; gl_Position = projectionMatrix * mvPosition;'); };
+const golgeVer = me => { const o = new THREE.Mesh(me.geometry, gunGolgeMat); o.position.copy(me.position); o.scale.copy(me.scale); o.frustumCulled = false; return o; };
+// asfalt dokusu: ince taneler ve belirsiz yamalar. Ortalaması 1'e çekilir, yolun rengi değişmez
+const asfaltMat = (() => { const n = 256, cv = document.createElement('canvas'); cv.width = cv.height = n; const x = cv.getContext('2d'), im = x.createImageData(n, n), r = C.mulberry32(5), ag = [4, 16].map(b => ({ b, v: Array.from({ length: b * b }, r) })); let top = 0;
+  for (let i = 0; i < n * n; i++) { let v = 0.86 + (r() - 0.5) * 0.16; const t = r(); if (t > 0.985) v += 0.1; else if (t < 0.02) v -= 0.14;
+    for (const { b, v: d } of ag) { const X = (i % n) / n * b, Y = ((i / n) | 0) / n * b, a = X | 0, c = Y | 0, u = X - a, w = Y - c, q = (m, k) => d[(k % b) * b + m % b]; v += ((q(a, c) * (1 - u) + q(a + 1, c) * u) * (1 - w) + (q(a, c + 1) * (1 - u) + q(a + 1, c + 1) * u) * w - 0.5) * 0.09; }
+    v = Math.min(1, v); top += Math.pow(v, 2.2); im.data[i * 4] = im.data[i * 4 + 1] = im.data[i * 4 + 2] = v * 255; im.data[i * 4 + 3] = 255; }
+  x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  const m = toon(0xffffff, { vertexColors: true, side: THREE.DoubleSide, map: t }); m.color.setScalar(n * n / top); return m; })();
+// zayıf cihaz: çözünürlük 1'in altına inmişse gölge ve doku kapanır, oturum boyunca kapalı kalır (açılıp kapanmasın)
+function sadeCiz() { if (!gunGolgeMat.visible || olcek.o >= Math.min(1, olcek.taban)) return; gunGolgeMat.visible = false; asfaltMat.map = null; asfaltMat.color.set(0xffffff); asfaltMat.needsUpdate = true; }
+sadeCiz();
 const DOGA = {}, dogaGeo = {}; let bitki = [];
 // pist kenarı nesneleri: Kayque Rotondo (CC0, model/KAYNAK.txt), hepsi model/pist.glb içinde. Yerini buildWorld hesaplar; dosya gelmezse çizilmez
 const ESYA = {}, ESYA_UZAK = { tribun: 500, cadir: 400, direk: 330, isik: 330, kule: 500 }; let esyalar = [];
@@ -713,7 +727,7 @@ function buildWorld(ti) {
     for (let i = 0; i < N; i++) { const a = base + i * 2; I.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
   };
   const corner = k => { let m = 0; for (let j = -6; j <= 6; j++) m = Math.max(m, Math.abs(tr.k[(k + j + N) % N])); return m > 0.012; };
-  strip(-tr.half, tr.half, 0.03, () => col.set(PAL.asfalt));
+  strip(-tr.half, tr.half, 0.03, () => col.set(PAL.asfalt)); const asfaltSon = I.length;
   for (const sg of [-1, 1]) {
     strip(sg * tr.half, sg * (tr.half + 1.4), 0.05, k => col.set(corner(k) ? ((k >> 1) % 2 ? PAL.kerbK : PAL.kerbB) : PAL.asfaltKenar));
     strip(sg * (tr.half - 0.55), sg * (tr.half - 0.3), 0.06, () => col.set(PAL.cizgi));
@@ -727,7 +741,8 @@ function buildWorld(ti) {
       for (const [o, a] of [[o1, a1], [o2, a1], [o1, a2], [o2, a2]]) { P.push(tr.x[0] + nx * o + tx * a, 0.07, tr.z[0] + nz * o + tz * a); Cc.push(col.r, col.g, col.b); }
       const b = base + q * 4; I.push(b, b + 2, b + 1, b + 1, b + 2, b + 3); q++; } }
   const roadG = new THREE.BufferGeometry(); roadG.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); roadG.setAttribute('color', new THREE.Float32BufferAttribute(Cc, 3)); roadG.setIndex(I); roadG.computeVertexNormals();
-  g.add(new THREE.Mesh(roadG, toon(0xffffff, { vertexColors: true, side: THREE.DoubleSide })));
+  { const U = []; for (let i = 0; i < P.length; i += 3) U.push(P[i] / 7, P[i + 2] / 7); roadG.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); } roadG.addGroup(0, asfaltSon, 0); roadG.addGroup(asfaltSon, I.length - asfaltSon, 1);
+  g.add(new THREE.Mesh(roadG, [asfaltMat, toon(0xffffff, { vertexColors: true, side: THREE.DoubleSide })]));
   // duvarlar: alçak bariyer, iki renkli bölümler
   { const WP = [], WC = [], WI = []; const hgt = 0.95;
     for (const sg of [-1, 1]) for (let i = 0; i < N; i++) {
@@ -925,7 +940,7 @@ function modelCar(type, color, ghost, dims) {
   for (const q of M.body) { const me = new THREE.Mesh(q, mat); me.scale.set(sx, sy, sz); me.position.x = ox; body.add(me);
     if (!ghost) { const o = new THREE.Mesh(q, outlineMat), k = 1.045; o.scale.set(sx * k, sy * k, sz * k); o.position.set(ox - (b.max.x + b.min.x) / 2 * sx * (k - 1), -(b.max.y + b.min.y) / 2 * sy * (k - 1), -(b.max.z + b.min.z) / 2 * sz * (k - 1)); body.add(o); } }
   const wheels = []; for (const q of M.wheels) { const piv = new THREE.Group(); piv.position.set(q.x * sx + ox, q.y * sy, q.z * sz); const w = new THREE.Mesh(q.g, mat); w.scale.set(sy, sy, sz); piv.add(w); g.add(piv); wheels.push({ piv, w }); }
-  if (!ghost) { const sh = new THREE.Mesh(new THREE.PlaneGeometry(dims.L * 1.25, dims.W * 1.5), shadowMat); sh.rotation.x = -Math.PI / 2; sh.position.y = 0.08; g.add(sh); }
+  if (!ghost) { const sh = new THREE.Mesh(new THREE.PlaneGeometry(dims.L * 1.25, dims.W * 1.5), shadowMat); sh.rotation.x = -Math.PI / 2; sh.position.y = 0.08; g.add(sh); for (const me of body.children.slice()) if (me.material === mat) body.add(golgeVer(me)); }
   return { g, body, wheels, dims, spin: 0 };
 }
 function makeCar(type, color, ghost) {
@@ -934,7 +949,7 @@ function makeCar(type, color, ghost) {
   if (MODEL[type] && MODEL[type].wheels.length === 4) return modelCar(type, color, ghost, dims);
   const mat = ghost ? new THREE.MeshBasicMaterial({ color: color || PAL.hayalet, transparent: true, opacity: 0.32, depthWrite: false }) : toon(color);
   const dark = ghost ? mat : toon(0x2a2438), glass = ghost ? mat : toon(0x9fb4e8);
-  const add = (geo, m, x, y, z, outline) => { const me = new THREE.Mesh(geo, m); me.position.set(x, y, z); body.add(me); if (outline && !ghost) { const o = new THREE.Mesh(geo, outlineMat); o.position.copy(me.position); o.scale.setScalar(1.06); body.add(o); } return me; };
+  const add = (geo, m, x, y, z, outline) => { const me = new THREE.Mesh(geo, m); me.position.set(x, y, z); body.add(me); if (outline && !ghost) { body.add(golgeVer(me)); const o = new THREE.Mesh(geo, outlineMat); o.position.copy(me.position); o.scale.setScalar(1.06); body.add(o); } return me; };
   add(new THREE.BoxGeometry(dims.L, dims.H, dims.W), mat, 0, 0.32 + dims.H / 2, 0, true);
   // kabin: üstü daralan kutu
   const cg = new THREE.BoxGeometry(dims.cab[0], dims.cab[1], dims.W * dims.cw); const pa = cg.attributes.position;
@@ -965,7 +980,7 @@ let gunK = 1;
 function gunIsigi(k) {
   gunK = k; const u = sky.material.uniforms; u.uTop.value.lerpColors(GECE.top, GUN.top, k); u.uMid.value.lerpColors(GECE.mid, GUN.mid, k); u.uHor.value.lerpColors(GECE.hor, GUN.hor, k);
   u.uSun.value.set(PAL.gunes).multiplyScalar(0.15 + 0.85 * k); u.uDir.value.copy(SUN).setY(-0.05 + 0.11 * k).normalize();
-  scene.fog.color.lerpColors(GECE.sis, GUN.sis, k); sunL.color.lerpColors(GECE.isik, GUN.isik, k); sunL.intensity = 0.35 + 2.25 * k; hemi.intensity = 0.8 + 0.7 * k;
+  scene.fog.color.lerpColors(GECE.sis, GUN.sis, k); sunL.color.lerpColors(GECE.isik, GUN.isik, k); sunL.intensity = 0.35 + 2.25 * k; hemi.intensity = 0.8 + 0.7 * k; gunGolgeMat.opacity = 0.62 * k;
 }
 const farMat = (() => { const cv = document.createElement('canvas'); cv.width = 128; cv.height = 64; const x = cv.getContext('2d', { willReadFrequently: true }), im = x.createImageData(128, 64);
   for (let j = 0; j < 64; j++) for (let i = 0; i < 128; i++) { const u = i / 127, v = Math.abs(j - 31.5) / 31.5, w = 0.25 + 0.75 * u, a = Math.max(0, 1 - (v / w) * (v / w)) * Math.pow(1 - u, 1.3) * Math.min(1, u * 12), n = (j * 128 + i) * 4; im.data[n] = 255; im.data[n + 1] = 226; im.data[n + 2] = 170; im.data[n + 3] = a * 255; }
@@ -1399,7 +1414,7 @@ window.__stats = { fps: 60 };
 function frame(now) {
   requestAnimationFrame(frame);
   const dtr = Math.min(0.1, (now - lastTick) / 1000); lastTick = now;
-  fpsN++; if (now - fpsT > 1000) { fps = fpsN * 1000 / (now - fpsT); fpsN = 0; fpsT = now; if (state === 'race' && race && race.t > 1) { fpsMin = Math.min(fpsMin, fps); if (olcek.kare(fps)) { renderer.setPixelRatio(olcek.o); resize(); try { localStorage.setItem('fo_kizil-viraj_olcek', olcek.o.toFixed(2)); } catch (e) { /* saklanamazsa yeniden bulunur */ } } }
+  fpsN++; if (now - fpsT > 1000) { fps = fpsN * 1000 / (now - fpsT); fpsN = 0; fpsT = now; if (state === 'race' && race && race.t > 1) { fpsMin = Math.min(fpsMin, fps); if (olcek.kare(fps)) { renderer.setPixelRatio(olcek.o); resize(); sadeCiz(); try { localStorage.setItem('fo_kizil-viraj_olcek', olcek.o.toFixed(2)); } catch (e) { /* saklanamazsa yeniden bulunur */ } } }
     window.__stats = { fps: Math.round(fps), fpsMin: fpsMin === 999 ? null : Math.round(fpsMin), state, t: race ? +race.t.toFixed(1) : 0, players, calls: renderer.info.render.calls, tris: renderer.info.render.triangles }; }
   if (state === 'menu' && Ortak.dok !== menuDok) menuYerles();
   sky.material.uniforms.uT.value = (now * 0.01) % 100;
