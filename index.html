@@ -567,8 +567,23 @@ function medals(track, car) {
   const r = new Race({ track, cars: [{ car, ctl: 'ai', skill: 1 }], laps: 2, seed: 7 });
   let guard = 0; while (!r.cars[0].done && guard++ < 60 * 400) r.step();
   const ref = r.cars[0].laps[1] || r.cars[0].laps[0] || 120;
-  return (_medal[k] = { ref, altin: Math.ceil(ref * 1.03 * 10) / 10, gumus: Math.ceil(ref * 1.13 * 10) / 10, bronz: Math.ceil(ref * 1.3 * 10) / 10 });
+  return (_medal[k] = { ref, yol: r.bestLap, altin: Math.ceil(ref * 1.03 * 10) / 10, gumus: Math.ceil(ref * 1.13 * 10) / 10, bronz: Math.ceil(ref * 1.3 * 10) / 10 });
 }
+// Zamana karşı rakipleri: madalya turunun çizgisini kendi temposuyla dönen üç hayalet. Yarışa araç olarak girmezler; fizik, süre ve puan onları görmez.
+// Tempo oyuncunun rekoruna göredir (kat), rekor yoksa kolay başlar (ilk: tur süresi / referans). onde: başlangıçtaki fark (referans turun payı).
+// Yavaşı en yakında durur, böylece sırayla yakalanırlar (bkz. test/core.test.mjs).
+const HAYALET = [{ kat: 1.2, ilk: 1.8, onde: 0.05 }, { kat: 1.12, ilk: 1.55, onde: 0.08 }, { kat: 1.055, ilk: 1.35, onde: 0.1 }];
+const hayaletTempo = (track, car, rekor) => HAYALET.map(q => rekor ? q.kat * rekor / medals(track, car).ref : q.ilk);
+const _hyol = {};
+// k. hayaletin t anındaki yeri (tempo: hayaletTempo'nun k. değeri); ilerleme = Car.prog ile aynı ölçü (m)
+function hayaletYeri(track, car, k, tempo, t) {
+  const tr = TRACK_CACHE(track), m = medals(track, car), pts = m.yol.pts, n = pts.length / 3, a = track + ':' + car; let pr = _hyol[a];
+  if (!pr) { pr = _hyol[a] = new Float32Array(n + 1); let ip = -1, son = 0; for (let i = 0; i < n; i++) { const lc = locate(tr, pts[i * 3], pts[i * 3 + 1], ip); ip = lc.i; let d = lc.s - son; if (d < -tr.L / 2) d += tr.L; if (d > tr.L / 2) d -= tr.L; pr[i + 1] = i ? pr[i] + d : d; son = lc.s; } }
+  const s = Math.max(0, t), yol = (HAYALET[k].onde * m.ref + s - 2.5 * (1 - Math.exp(-s / 2.5))) / tempo / (3 * DT);   // duruştan yumuşak kalkış
+  const tur = Math.floor(yol / n), f = yol - tur * n, i = Math.floor(f), j = (i + 1) % n, u = f - i, A = i * 3, B = j * 3, p0 = pr[i + 1], p1 = j ? pr[j + 1] : pr[1] + tr.L;
+  return { x: pts[A] + (pts[B] - pts[A]) * u, z: pts[A + 1] + (pts[B + 1] - pts[A + 1]) * u, h: pts[A + 2] + wrapA(pts[B + 2] - pts[A + 2]) * u, prog: tur * tr.L + p0 + (p1 - p0) * u };
+}
+medals.hayalet = { HAYALET, hayaletTempo, hayaletYeri };   // dışarıya Core.medals.hayalet ile açılır
 // klavye direksiyonu (dijital → yumuşak): görünüm ve testler aynı işlevi kullanır
 function keySteer(cur, dir) {
   const rate = dir === 0 ? 8 : (Math.sign(dir) !== Math.sign(cur) && cur !== 0 ? 11 : 6);
@@ -906,7 +921,7 @@ function boyaliDoku(type, color) {
 }
 function modelCar(type, color, ghost, dims) {
   const M = MODEL[type], g = new THREE.Group(), body = new THREE.Group(); g.add(body); const b = M.box, sx = dims.L / (b.max.x - b.min.x), sz = dims.W * 1.02 / (b.max.z - b.min.z), sy = (sx + sz) / 2 * 0.92, ox = -(b.max.x + b.min.x) / 2 * sx;
-  const mat = ghost ? new THREE.MeshBasicMaterial({ color: PAL.hayalet, transparent: true, opacity: 0.32, depthWrite: false }) : boyaliDoku(type, color);
+  const mat = ghost ? new THREE.MeshBasicMaterial({ color: color || PAL.hayalet, transparent: true, opacity: 0.32, depthWrite: false }) : boyaliDoku(type, color);
   for (const q of M.body) { const me = new THREE.Mesh(q, mat); me.scale.set(sx, sy, sz); me.position.x = ox; body.add(me);
     if (!ghost) { const o = new THREE.Mesh(q, outlineMat), k = 1.045; o.scale.set(sx * k, sy * k, sz * k); o.position.set(ox - (b.max.x + b.min.x) / 2 * sx * (k - 1), -(b.max.y + b.min.y) / 2 * sy * (k - 1), -(b.max.z + b.min.z) / 2 * sz * (k - 1)); body.add(o); } }
   const wheels = []; for (const q of M.wheels) { const piv = new THREE.Group(); piv.position.set(q.x * sx + ox, q.y * sy, q.z * sz); const w = new THREE.Mesh(q.g, mat); w.scale.set(sy, sy, sz); piv.add(w); g.add(piv); wheels.push({ piv, w }); }
@@ -917,7 +932,7 @@ function makeCar(type, color, ghost) {
   const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
   const dims = [{ L: 3.7, W: 1.75, H: 0.62, cab: [1.9, 0.55, -0.15], cw: 0.9 }, { L: 4.3, W: 1.85, H: 0.55, cab: [1.8, 0.5, -0.35], cw: 0.82 }, { L: 4.7, W: 1.95, H: 0.66, cab: [1.9, 0.52, -0.55], cw: 0.8 }][type];
   if (MODEL[type] && MODEL[type].wheels.length === 4) return modelCar(type, color, ghost, dims);
-  const mat = ghost ? new THREE.MeshBasicMaterial({ color: PAL.hayalet, transparent: true, opacity: 0.32, depthWrite: false }) : toon(color);
+  const mat = ghost ? new THREE.MeshBasicMaterial({ color: color || PAL.hayalet, transparent: true, opacity: 0.32, depthWrite: false }) : toon(color);
   const dark = ghost ? mat : toon(0x2a2438), glass = ghost ? mat : toon(0x9fb4e8);
   const add = (geo, m, x, y, z, outline) => { const me = new THREE.Mesh(geo, m); me.position.set(x, y, z); body.add(me); if (outline && !ghost) { const o = new THREE.Mesh(geo, outlineMat); o.position.copy(me.position); o.scale.setScalar(1.06); body.add(o); } return me; };
   add(new THREE.BoxGeometry(dims.L, dims.H, dims.W), mat, 0, 0.32 + dims.H / 2, 0, true);
@@ -1149,6 +1164,7 @@ if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
 function nitro() { if (state !== 'race' || !race || !race.nitroAc(0)) return; if (!BOT) Market.kullan('nitro', true); $('dokun').classList.remove('nit'); hudEls[0].et.textContent = ''; note(0, 'NİTRO!', 'var(--vurgu)', 1); tone(220, 0.7, 'sawtooth', 0.1, 0, 880); }
 $('tDur').addEventListener('pointerdown', e => { e.preventDefault(); pause(true); });
 // ---------- oyun durumu ----------
+let rakipler = [];   // Zamana karşı hayaletleri: { m, ad, renk, tempo, k, yer, t } (t: geçildikten sonra sönme süresi)
 let state = 'menu', race = null, cars3 = [], ghost = null, ghostMesh = null, players = 1, camS = [], shake = [0, 0], mode = 'sure', lastTick = 0, acc = 0;
 const hudEls = [0, 1].map(p => ({ root: $('hud' + p), tur: $('h' + p + 'tur'), sure: $('h' + p + 'sure'), en: $('h' + p + 'en'), sira: $('h' + p + 'sira'), fark: $('h' + p + 'fark'), kay: $('h' + p + 'kay'), not: $('h' + p + 'not'), hiz: $('h' + p + 'hiz'), itis: $('h' + p + 'itis'), et: $('h' + p + 'et'), notT: 0 }));
 function loadGhost(ti) {
@@ -1174,6 +1190,8 @@ function startRace() {
   if (ghostMesh) { scene.remove(ghostMesh.g); ghostMesh = null; }
   ghost = mode === 'sure' ? loadGhost(ti) : null;
   if (ghost) { ghostMesh = makeCar(ghost.car, 0, true); scene.add(ghostMesh.g); ghostMesh.g.visible = false; }
+  for (const q of rakipler) scene.remove(q.m.g); rakipler = [];
+  if (mode === 'sure') { const te = C.medals.hayalet.hayaletTempo(ti, ci, save.best[race.tr.def.id + ':' + C.CARS[ci].id]); rakipler = te.map((tempo, k) => { const renk = PAL.araba[k + 1], m = makeCar(k, renk, true); m.g.traverse(o => { if (o.material) { o.material.opacity = HAYALET_OP; m.mat = o.material; } }); scene.add(m.g); return { m, ad: AI_AD[k], renk, tempo, k, yer: null, t: -1 }; }); hayaletler(0); }
   clearSkids(); pL.fill(0);
   camS = race.cars.slice(0, players).map(c => ({ x: c.x - Math.cos(c.h) * 9, y: 4, z: c.z - Math.sin(c.h) * 9, yaw: c.h, fov: 64 }));
   for (let p = 0; p < 2; p++) { hudEls[p].root.classList.toggle('on', p < players); hudEls[p].et.textContent = players > 1 ? (p === 0 ? 'OYUNCU 1 · WASD + BOŞLUK' : 'OYUNCU 2 · OKLAR + SAĞ SHIFT') : list[0].nitro && !Ortak.dok ? 'N · NİTRO HAZIR' : ''; hudEls[p].fark.textContent = ''; hudEls[p].kay.classList.remove('on'); hudEls[p].not.classList.remove('on'); }
@@ -1309,6 +1327,17 @@ function updateCars(alpha, dt) {
     if (c.boost > 0 && Math.random() < 0.8) { const ex = c.x - ch * m.dims.L * 0.52, ez = c.z - sh * m.dims.L * 0.52; emit(ex, 0.5, ez, -ch * 6 + (Math.random() - 0.5), 0.4, -sh * 6 + (Math.random() - 0.5), 0.18, 0.5, Math.random() < 0.5 ? (i === 0 ? OYUNCU.alev : COL.alev) : i === 0 ? OYUNCU.alev2 : COL.kivilcim, 0.9, -1.5); }
   });
   if (ghost && ghostMesh) { const c = race.cars[0]; const gp = race.t >= 0 && !c.done ? C.ghostAt(ghost.pts, race.t - c.lapT0) : null; ghostMesh.g.visible = !!gp; if (gp) { ghostMesh.g.position.set(gp[0], 0, gp[1]); ghostMesh.g.rotation.y = -gp[2]; } }
+  if (rakipler.length) hayaletler(dt);
+}
+// Zamana karşı'nın üç hayaleti: çarpışmaz, yarışa ve puana dokunmaz; geçilen yarım saniyede söner
+const HAYALET_OP = 0.5;
+function hayaletler(dt) {
+  const c = race.cars[0], ti = C.TRACKS.indexOf(race.tr.def), ci = C.CARS.indexOf(c.spec);
+  for (const q of rakipler) {
+    if (q.t >= 0) { q.t += dt; q.m.mat.opacity = Math.max(0, HAYALET_OP * (1 - q.t * 2)); if (q.t > 0.5) { q.m.g.visible = false; continue; } }
+    const y = q.yer = C.medals.hayalet.hayaletYeri(ti, ci, q.k, q.tempo, race.t); q.m.g.visible = true; q.m.g.position.set(y.x, 0, y.z); q.m.g.rotation.y = -y.h;
+    if (q.t < 0 && race.t > 0 && !c.done && c.prog > y.prog + 1) { q.t = 0; note(0, q.ad.toLocaleUpperCase('tr') + ' GEÇİLDİ', 'var(--yesil)', 1.4); tone(523, 0.14, 'triangle', 0.13); tone(784, 0.22, 'triangle', 0.13, 0.09); }
+  }
 }
 function updateCam(p, dt) {
   const c = race.cars[p], cs = camS[p], cam = cams[p], sp = c.speed();
@@ -1335,7 +1364,8 @@ function updateHud() {
     const best = c.laps.length ? Math.min(...c.laps) : null, rec = save.best[race.tr.def.id + ':' + c.spec.id];
     h.en.textContent = 'EN İYİ ' + C.fmtTime(best) + (rec ? ' · REKOR ' + C.fmtTime(rec) : '');
     if (mode === 'gunes') { const m = Math.max(0, players === 2 ? c.prog : race.gunes.mesafe), rk = (players === 2 ? save.gunesIki : save.gunes)[race.tr.def.id]; h.tur.textContent = 'MESAFE · TUR ' + (c.lap + 1); h.sure.textContent = Math.round(m) + ' m'; h.en.textContent = players === 2 ? 'TAKIM ' + Math.round(race.gunes.mesafe) + ' m' : rk ? 'REKOR ' + rk + ' m' : 'İLK DENEME'; }
-    h.sira.innerHTML = mode === 'sure' || mode === 'gunes' ? '' : (order.indexOf(c) + 1) + '<small>/' + race.cars.length + '</small>';
+    const on = mode === 'sure' && !c.done && rakipler.find(q => q.t < 0);
+    h.sira.innerHTML = on ? '<small>' + on.ad + ' · ' + Math.max(0, Math.round(on.yer.prog - c.prog)) + ' m</small>' : mode === 'sure' || mode === 'gunes' ? '' : (order.indexOf(c) + 1) + '<small>/' + race.cars.length + '</small>';
     h.hiz.textContent = Math.round(c.speed() * 3.6);
     h.itis.style.width = Math.min(100, c.boost / 1.6 * 100) + '%';
     if (c.driftT > 0.4 && !c.done && !race.over) { h.kay.textContent = 'KAYMA ' + Math.round(c.drift); h.kay.classList.add('on'); }
@@ -1359,6 +1389,7 @@ function renderMap() {
   x.fillStyle = '#1e1632'; x.fillRect(tr.x[0] * sc + ox - 3, tr.z[0] * sc + oz - 3, 6, 6);
   if (race.gunes) { x.fillStyle = '#ffd166'; for (const t of race.gunes.taslar) if (t.var) { x.beginPath(); x.arc(t.x * sc + ox, t.z * sc + oz, 4, 0, 7); x.fill(); } const k = Math.floor(race.gunes.kapi % 4 * tr.N / 4); x.strokeStyle = '#ffd166'; x.lineWidth = 4; x.beginPath(); x.arc(tr.x[k] * sc + ox, tr.z[k] * sc + oz, 11, 0, 7); x.stroke(); }
   if (ghost && ghostMesh && ghostMesh.g.visible) { x.fillStyle = 'rgba(191,232,255,.9)'; x.beginPath(); x.arc(ghostMesh.g.position.x * sc + ox, ghostMesh.g.position.z * sc + oz, 6, 0, 7); x.fill(); }
+  for (const q of rakipler) if (q.t < 0) { x.fillStyle = '#' + q.renk.toString(16).padStart(6, '0'); x.beginPath(); x.arc(q.yer.x * sc + ox, q.yer.z * sc + oz, 7, 0, 7); x.fill(); }
   for (let i = race.cars.length - 1; i >= 0; i--) { const c = race.cars[i]; x.fillStyle = '#' + (i ? PAL.araba[i] : boyaRengi()).toString(16).padStart(6, '0'); x.strokeStyle = '#1e1632'; x.lineWidth = 3; x.beginPath(); x.arc(c.x * sc + ox, c.z * sc + oz, i < players ? 9 : 7, 0, 7); x.fill(); x.stroke(); }
 }
 let fpsN = 0, fpsT = performance.now(), fps = 60, fpsMin = 999;
@@ -1434,12 +1465,12 @@ function sur(dt, girdi) {
   updateCars(0, dt); stepParts(dt); flushSkids(); if (shake[0] > 0) shake[0] -= dt; if (AC && race.cars[0].ctl !== 'none') setEngine(0, race.cars[0], true);
 }
 function sahneAc(l, bitti, koru) {
-  const e = { race, cars3, ghost, ghostMesh, players, acc, k: gunK, far: farMat.opacity, kapi: world.gates.visible, tas: tasGrup.visible, sar: shake.slice(), ti: C.TRACKS.indexOf(world.tr.def), izP: skP.slice(), izA: skA.slice(), izN: skN }, gor = v => { for (const m of e.cars3) { m.g.visible = v; m.last = null; } if (e.ghostMesh) e.ghostMesh.g.visible = false; };
-  gor(false); cars3 = []; ghost = ghostMesh = null; players = 1; state = 'sahne'; show(null); document.body.classList.add('sahnede'); world.gates.visible = tasGrup.visible = false; shake[0] = 0;
+  const e = { race, cars3, ghost, ghostMesh, rakipler, players, acc, k: gunK, far: farMat.opacity, kapi: world.gates.visible, tas: tasGrup.visible, sar: shake.slice(), ti: C.TRACKS.indexOf(world.tr.def), izP: skP.slice(), izA: skA.slice(), izN: skN }, gor = v => { for (const m of e.cars3) { m.g.visible = v; m.last = null; } if (e.ghostMesh) e.ghostMesh.g.visible = false; for (const q of e.rakipler) q.m.g.visible = false; };
+  gor(false); cars3 = []; rakipler = []; ghost = ghostMesh = null; players = 1; state = 'sahne'; show(null); document.body.classList.add('sahnede'); world.gates.visible = tasGrup.visible = false; shake[0] = 0;
   setEngine(0, null, false); setEngine(1, null, false);
   Sahne.oyna(l, { koru, bitti() {
     sil(); pL.fill(0); clearSkids(); skP.set(e.izP); skA.set(e.izA); skN = e.izN; setEngine(0, null, false); document.body.classList.remove('sahnede'); if (world.tr !== C.TRACK_CACHE(e.ti)) buildWorld(e.ti);
-    race = e.race; cars3 = e.cars3; ghost = e.ghost; ghostMesh = e.ghostMesh; players = e.players; acc = e.acc; shake[0] = e.sar[0]; shake[1] = e.sar[1]; gor(true); gunIsigi(e.k); farMat.opacity = e.far; world.gates.visible = e.kapi; tasGrup.visible = e.tas; lastTick = performance.now(); bitti();
+    race = e.race; cars3 = e.cars3; ghost = e.ghost; ghostMesh = e.ghostMesh; rakipler = e.rakipler; players = e.players; acc = e.acc; shake[0] = e.sar[0]; shake[1] = e.sar[1]; gor(true); gunIsigi(e.k); farMat.opacity = e.far; world.gates.visible = e.kapi; tasGrup.visible = e.tas; lastTick = performance.now(); bitti();
   } });
 }
 

@@ -7,6 +7,8 @@ Tek `index.html`, three.js 0.160 (`three/` klasörü). Kısa ve hızlı arcade y
 ## Özellikler
 - **Kipler:**
   - zamana karşı (hayaletle, madalya);
+    - Üç hayalet rakip (Rüzgâr, Kum, Kor) önde başlar, sırayla geçilir ve geçilince söner. `HAYALET` sabitleri, `hayaletTempo`, `hayaletYeri` (dışarıya `Core.medals.hayalet`).
+      Madalya turunun çizgisini izlerler. Tempo oyuncunun rekoruna göredir, rekor yoksa kolaydır. `race.cars` içinde değildirler: çarpışma, sıralama, süre, puan ve madalya onları görmez.
   - yarış (3 yapay zekâ rakip, 3 tur, Kolay/Orta/Zor);
   - iki kişi aynı klavyede, üst/alt bölünmüş ekran, 2 yapay zekâ rakiple.
   - Güneşi Kovala (v0.2.0): ortak süre güneştir (`GUNES` sabitleri). Kapı ödülü o çeyreğin tahmini süresine göre ve her
